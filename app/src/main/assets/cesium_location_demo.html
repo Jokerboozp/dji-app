@@ -8,14 +8,14 @@
     body {
       margin: 0;
       padding: 8px;
-      background: #0a1420;
-      color: #e6f1ff;
+      background: #f4f6fa;
+      color: #0f172a;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 13px;
     }
     .card {
-      background: #122033;
-      border: 1px solid #28466b;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 10px;
     }
@@ -28,8 +28,8 @@
     canvas {
       width: 100%;
       height: 108px;
-      background: #08101a;
-      border: 1px solid #223956;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
       margin: 6px 0;
       display: block;
@@ -40,10 +40,10 @@
       gap: 10px;
       margin-top: 6px;
     }
-    input[type="range"] { flex: 1; }
+    input[type="range"] { flex: 1; accent-color: #2563eb; }
     button {
-      background: #00d3ff;
-      color: #071019;
+      background: #2563eb;
+      color: #ffffff;
       border: none;
       border-radius: 6px;
       padding: 6px 12px;
@@ -54,7 +54,7 @@
 </head>
 <body>
   <div class="card">
-    <div style="font-weight:700; color:#00d3ff; margin-bottom:6px;">
+    <div style="font-weight:700; color:#0284c7; margin-bottom:6px;">
       Cesium 3D DEM 地形剖面分析 (/h5/cesium-location JSBridge 沙盒)
     </div>
     <div class="row"><span>Bridge Token:</span><span id="tok">-</span></div>
@@ -64,7 +64,7 @@
     <div class="controls">
       <span>模拟山脊最高点 ASL:</span>
       <input id="peakSlider" type="range" min="480" max="1250" value="620" />
-      <strong id="peakVal" style="color:#ffce54; min-width:74px; text-align:right;">620.0 m</strong>
+      <strong id="peakVal" style="color:#b45309; min-width:74px; text-align:right;">620.0 m</strong>
       <button onclick="submitPeak()">回传最高点</button>
     </div>
   </div>
@@ -101,7 +101,7 @@
       ctx.clearRect(0, 0, w, h);
 
       // Grid
-      ctx.strokeStyle = "#192d45";
+      ctx.strokeStyle = "#e2e8f0";
       ctx.lineWidth = 1;
       for (let y = 30; y < h; y += 30) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
@@ -123,12 +123,12 @@
       ctx.lineTo(w, h);
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, "rgba(255, 170, 44, 0.55)");
-      grad.addColorStop(1, "rgba(0, 211, 255, 0.10)");
+      grad.addColorStop(0, "rgba(217, 119, 6, 0.24)");
+      grad.addColorStop(1, "rgba(2, 132, 199, 0.06)");
       ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.strokeStyle = "#ffce54";
+      ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let x = 0; x <= w; x += 6) {
@@ -142,9 +142,9 @@
       // Peak marker
       const px = w * 0.52;
       const py = toY(peakMeters);
-      ctx.fillStyle = "#ff4d5a";
+      ctx.fillStyle = "#dc2626";
       ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffce54";
+      ctx.fillStyle = "#b45309";
       ctx.font = "bold 12px monospace";
       ctx.fillText("PEAK " + peakMeters.toFixed(1) + "m ASL", px - 58, Math.max(16, py - 10));
     }

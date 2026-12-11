@@ -143,13 +143,18 @@ class OrderListFragment : Fragment() {
         )
         pills.forEach { (st, tv) ->
             val selected = st == status
-            tv.setBackgroundResource(if (selected) R.drawable.bg_pill_cyan else R.drawable.bg_pill_dark)
+            if (selected) {
+                tv.setBackgroundResource(R.drawable.bg_tab_selected)
+            } else {
+                tv.setBackgroundColor(0x00000000)
+            }
             tv.setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    if (selected) R.color.accent_cyan else R.color.text_secondary
+                    if (selected) R.color.text_primary else R.color.text_secondary
                 )
             )
+            tv.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         }
         val filtered = if (status == null) allOrders else allOrders.filter { it.status == status }
         adapter.submitList(filtered)

@@ -3,9 +3,9 @@ package com.dji.fireops.domain.model
 import kotlinx.serialization.Serializable
 
 enum class OrderStatus(val raw: String, val label: String, val colorHex: Long) {
-    UNEXECUTED("UNEXECUTED", "未执行", 0xFFFFCE54),
-    EXECUTING("EXECUTING", "执行中", 0xFF00D3FF),
-    ENDED("ENDED", "已结束", 0xFF20A3F5);
+    UNEXECUTED("UNEXECUTED", "未执行", 0xFFB45309),
+    EXECUTING("EXECUTING", "执行中", 0xFF0284C7),
+    ENDED("ENDED", "已结束", 0xFF475569);
 
     companion object {
         fun fromRaw(raw: String?): OrderStatus = when (raw?.uppercase()) {

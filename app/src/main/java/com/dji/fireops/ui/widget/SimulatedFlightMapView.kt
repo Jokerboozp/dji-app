@@ -30,45 +30,52 @@ class SimulatedFlightMapView @JvmOverloads constructor(
     private var fireTarget: Wgs84Point? = null
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#E60B1522")
+        color = Color.parseColor("#F5F8FAFC")
     }
-    private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#243A54")
-        strokeWidth = 1f
-    }
-    private val routePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FFCE54")
-        strokeWidth = 3.5f
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#CBD5E1")
+        strokeWidth = 2f
         style = Paint.Style.STROKE
     }
+    private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#E2E8F0")
+        strokeWidth = 1.2f
+    }
+    private val routePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#2563EB")
+        strokeWidth = 4.5f
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#00D3FF")
+        color = Color.parseColor("#0284C7")
         strokeWidth = 3f
         style = Paint.Style.STROKE
         pathEffect = DashPathEffect(floatArrayOf(10f, 6f), 0f)
     }
     private val wpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FFCE54")
+        color = Color.parseColor("#2563EB")
         style = Paint.Style.FILL
     }
     private val wpTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#09111B")
+        color = Color.parseColor("#FFFFFF")
         textSize = 16f
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.CENTER
     }
     private val firePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FF4D5A")
+        color = Color.parseColor("#DC2626")
         style = Paint.Style.FILL
     }
     private val uavPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#22E58B")
+        color = Color.parseColor("#059669")
         style = Paint.Style.FILL
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#9BB0C9")
+        color = Color.parseColor("#475569")
         textSize = 18f
-        typeface = Typeface.MONOSPACE
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
     fun updateMapState(
@@ -91,7 +98,8 @@ class SimulatedFlightMapView @JvmOverloads constructor(
         val w = width.toFloat().coerceAtLeast(1f)
         val h = height.toFloat().coerceAtLeast(1f)
 
-        canvas.drawRoundRect(0f, 0f, w, h, 14f, 14f, bgPaint)
+        canvas.drawRoundRect(0f, 0f, w, h, 24f, 24f, bgPaint)
+        canvas.drawRoundRect(1f, 1f, w - 1f, h - 1f, 24f, 24f, borderPaint)
         for (i in 1..4) {
             canvas.drawLine(0f, h * i / 5f, w, h * i / 5f, gridPaint)
             canvas.drawLine(w * i / 5f, 0f, w * i / 5f, h, gridPaint)

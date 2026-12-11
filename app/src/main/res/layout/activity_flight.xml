@@ -15,15 +15,16 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Top Tactical Telemetry & Channel Bar (42dp compact for landscape) -->
+    <!-- Top Tactical Telemetry & Channel Bar -->
     <LinearLayout
         android:id="@+id/topBarContainer"
         android:layout_width="0dp"
-        android:layout_height="42dp"
-        android:background="#E009121E"
+        android:layout_height="46dp"
+        android:background="@drawable/bg_topbar"
+        android:elevation="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -31,10 +32,10 @@
         <TextView
             android:id="@+id/tvRuntimeBadge"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
+            android:layout_height="26dp"
             android:background="@drawable/bg_pill_cyan"
             android:gravity="center"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="10dp"
             android:text="SIM 仿真"
             android:textColor="@color/accent_cyan"
             android:textSize="11sp"
@@ -44,8 +45,9 @@
             android:id="@+id/tvRcSn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:fontFamily="monospace"
+            android:layout_marginStart="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.02"
             android:text="SN:RC-SIM-001"
             android:textColor="@color/text_secondary"
             android:textSize="11sp" />
@@ -53,11 +55,11 @@
         <TextView
             android:id="@+id/tvEmqxBadge"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
-            android:layout_marginStart="8dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="10dp"
             android:background="@drawable/bg_pill_green"
             android:gravity="center"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="10dp"
             android:text="● EMQX 在线"
             android:textColor="@color/status_ok"
             android:textSize="11sp"
@@ -67,37 +69,37 @@
             android:id="@+id/tvAircraftSummary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="12dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="monospace"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="M30T | 94% | 22星 RTK | 地面待命"
             android:textColor="@color/text_primary"
-            android:textSize="11sp" />
+            android:textSize="11.5sp" />
 
         <TextView
             android:id="@+id/tvLiveBadge"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
+            android:layout_height="26dp"
             android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_pill_red"
+            android:background="@drawable/bg_btn_danger"
             android:gravity="center"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="10dp"
             android:text="● LIVE"
-            android:textColor="@color/status_danger"
-            android:textSize="11sp"
+            android:textColor="@color/text_on_solid"
+            android:textSize="10.5sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/btnPendingSyncTop"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
+            android:layout_height="26dp"
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_pill_amber"
             android:gravity="center"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="10dp"
             android:text="待同步:1"
             android:textColor="@color/accent_amber"
             android:textSize="11sp"
@@ -107,24 +109,25 @@
         <TextView
             android:id="@+id/btnOfficialSettings"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/bg_pill_dark"
             android:gravity="center"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="12dp"
             android:text="官方设置"
             android:textColor="@color/text_primary"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnToggleBusinessDrawer"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:background="@drawable/bg_pill_cyan"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_btn_primary"
             android:gravity="center"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="14dp"
             android:text="业务面板"
-            android:textColor="@color/accent_cyan"
+            android:textColor="@color/text_on_solid"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -196,50 +199,50 @@
             <TextView
                 android:id="@+id/btnMissionLaunch"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:layout_marginEnd="4dp"
-                android:background="@drawable/bg_pill_green"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_btn_success"
                 android:gravity="center"
-                android:paddingHorizontal="9dp"
+                android:paddingHorizontal="12dp"
                 android:text="开始飞行"
-                android:textColor="@color/status_ok"
-                android:textSize="10.5sp"
+                android:textColor="@color/text_on_solid"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnMissionPauseResume"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_pill_amber"
                 android:gravity="center"
-                android:paddingHorizontal="8dp"
+                android:paddingHorizontal="10dp"
                 android:text="暂停航线"
                 android:textColor="@color/accent_amber"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnMissionAuxAction"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_pill_cyan"
                 android:gravity="center"
-                android:paddingHorizontal="8dp"
+                android:paddingHorizontal="10dp"
                 android:text="新架次"
                 android:textColor="@color/accent_cyan"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnMissionSimTakeover"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_pill_dark"
                 android:gravity="center"
-                android:paddingHorizontal="7dp"
+                android:paddingHorizontal="9dp"
                 android:text="模拟接管"
                 android:textColor="@color/text_secondary"
                 android:textSize="10.5sp" />
@@ -247,25 +250,26 @@
             <TextView
                 android:id="@+id/btnMissionAlarm"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:layout_marginEnd="4dp"
-                android:background="@drawable/bg_pill_amber"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_btn_amber"
                 android:gravity="center"
-                android:paddingHorizontal="7dp"
+                android:paddingHorizontal="10dp"
                 android:text="截屏报警"
-                android:textColor="@color/accent_amber"
-                android:textSize="10.5sp" />
+                android:textColor="#0B0E14"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnMissionEnd"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:background="@drawable/bg_pill_red"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_btn_danger"
                 android:gravity="center"
-                android:paddingHorizontal="8dp"
+                android:paddingHorizontal="10dp"
                 android:text="结束工单"
-                android:textColor="@color/status_danger"
-                android:textSize="10.5sp"
+                android:textColor="@color/text_on_solid"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
@@ -282,75 +286,110 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBarContainer">
 
-        <!-- 5-Tab Business Header -->
-        <LinearLayout
+        <!-- 5-Tab Segmented Icon Header -->
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:background="#101C2B"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="6dp">
+            android:layout_height="52dp"
+            android:background="#FFFFFF"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="5dp">
 
-            <TextView
-                android:id="@+id/tabOrders"
+            <LinearLayout
+                android:id="@+id/drawerTabBar"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/tab_orders"
-                android:textColor="@color/accent_cyan"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_segmented_bar"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="3dp"
+                app:layout_constraintEnd_toStartOf="@id/btnCloseDrawer"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/tabRoute"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/tab_route"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/tabOrders"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tab_selected"
+                    android:drawableTop="@drawable/ic_tab_orders"
+                    android:drawablePadding="1dp"
+                    android:gravity="center"
+                    android:paddingTop="3dp"
+                    android:text="@string/tab_orders"
+                    android:textColor="@color/text_primary"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tabMegaphone"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/tab_megaphone"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/tabRoute"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:drawableTop="@drawable/ic_tab_route"
+                    android:drawablePadding="1dp"
+                    android:gravity="center"
+                    android:paddingTop="3dp"
+                    android:text="@string/tab_route"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
 
-            <TextView
-                android:id="@+id/tabEmqx"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/tab_emqx"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/tabMegaphone"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:drawableTop="@drawable/ic_tab_megaphone"
+                    android:drawablePadding="1dp"
+                    android:gravity="center"
+                    android:paddingTop="3dp"
+                    android:text="@string/tab_megaphone"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
 
-            <TextView
-                android:id="@+id/tabSettings"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/tab_settings"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/tabEmqx"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:drawableTop="@drawable/ic_tab_emqx"
+                    android:drawablePadding="1dp"
+                    android:gravity="center"
+                    android:paddingTop="3dp"
+                    android:text="@string/tab_emqx"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tabSettings"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:drawableTop="@drawable/ic_tab_settings"
+                    android:drawablePadding="1dp"
+                    android:gravity="center"
+                    android:paddingTop="3dp"
+                    android:text="@string/tab_settings"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/btnCloseDrawer"
-                android:layout_width="32dp"
-                android:layout_height="match_parent"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="0dp"
+                android:background="@drawable/bg_pill_dark"
                 android:gravity="center"
                 android:text="✕"
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
-        </LinearLayout>
+                android:textSize="12sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <View
             android:layout_width="match_parent"
@@ -369,7 +408,7 @@
         android:id="@+id/officialSettingOverlay"
         android:layout_width="460dp"
         android:layout_height="0dp"
-        android:background="#F20B1522"
+        android:background="#F7F4F6FA"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

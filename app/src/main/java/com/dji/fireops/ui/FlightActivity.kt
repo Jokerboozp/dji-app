@@ -1,6 +1,7 @@
 package com.dji.fireops.ui
 
 import android.app.AlertDialog
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -229,12 +231,22 @@ class FlightActivity : AppCompatActivity(), FlightDrawerNavigator {
         )
         tabViews.forEach { (key, tv) ->
             val selected = key == tab
-            tv.setTextColor(
-                ContextCompat.getColor(this, if (selected) R.color.accent_cyan else R.color.text_secondary)
+            val textColor = ContextCompat.getColor(
+                this,
+                if (selected) R.color.text_primary else R.color.text_secondary
             )
-            tv.setBackgroundColor(
-                if (selected) 0xFF1A2D45.toInt() else 0x00000000
+            val iconColor = ContextCompat.getColor(
+                this,
+                if (selected) R.color.accent_cyan else R.color.text_muted
             )
+            tv.setTextColor(textColor)
+            tv.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            TextViewCompat.setCompoundDrawableTintList(tv, ColorStateList.valueOf(iconColor))
+            if (selected) {
+                tv.setBackgroundResource(R.drawable.bg_tab_selected)
+            } else {
+                tv.setBackgroundColor(0x00000000)
+            }
         }
 
         val fragment: Fragment = when (tab) {

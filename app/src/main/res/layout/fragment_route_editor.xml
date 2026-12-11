@@ -30,10 +30,10 @@
             <EditText
                 android:id="@+id/etRouteName"
                 android:layout_width="0dp"
-                android:layout_height="32dp"
+                android:layout_height="34dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_pill_dark"
+                android:background="@drawable/bg_input_field"
                 android:hint="输入航线名称"
                 android:paddingHorizontal="10dp"
                 android:singleLine="true"
@@ -45,30 +45,31 @@
             <TextView
                 android:id="@+id/btnLocateMe"
                 android:layout_width="wrap_content"
-                android:layout_height="30dp"
+                android:layout_height="34dp"
                 android:background="@drawable/bg_pill_cyan"
                 android:gravity="center"
-                android:paddingHorizontal="9dp"
+                android:paddingHorizontal="10dp"
                 android:text="定位飞机/当前"
                 android:textColor="@color/accent_cyan"
-                android:textSize="10.5sp" />
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- POI Search Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <EditText
                 android:id="@+id/etPoiQuery"
                 android:layout_width="0dp"
-                android:layout_height="30dp"
+                android:layout_height="32dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_pill_dark"
+                android:background="@drawable/bg_input_field"
                 android:hint="输入高德 POI 关键词（如 南五台 / 终南山）"
                 android:paddingHorizontal="10dp"
                 android:singleLine="true"
@@ -79,13 +80,14 @@
             <TextView
                 android:id="@+id/btnPoiSearch"
                 android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_pill_amber"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_btn_amber"
                 android:gravity="center"
-                android:paddingHorizontal="10dp"
+                android:paddingHorizontal="12dp"
                 android:text="搜 POI"
-                android:textColor="@color/accent_amber"
-                android:textSize="11sp" />
+                android:textColor="#0B0E14"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <HorizontalScrollView
@@ -195,12 +197,12 @@
         <TextView
             android:id="@+id/btnUploadKmlRoute"
             android:layout_width="match_parent"
-            android:layout_height="34dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_pill_green"
+            android:layout_height="38dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_btn_success"
             android:gravity="center"
             android:text="生成 WGS84 KML 并单步上传绑定工单"
-            android:textColor="@color/status_ok"
+            android:textColor="@color/text_on_solid"
             android:textSize="12sp"
             android:textStyle="bold" />
 

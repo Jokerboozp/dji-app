@@ -39,61 +39,63 @@ class InteractiveRouteMapView @JvmOverloads constructor(
     private var onSelectionChangedListener: ((Int) -> Unit)? = null
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#0A1624")
+        color = Color.parseColor("#F8FAFC")
     }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#1B314A")
-        strokeWidth = 1.5f
+        color = Color.parseColor("#E2E8F0")
+        strokeWidth = 1.2f
     }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#00D3FF")
+        color = Color.parseColor("#2563EB")
         strokeWidth = 4.5f
         style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
     private val selectedRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FFFFFF")
+        color = Color.parseColor("#0F172A")
         strokeWidth = 3f
         style = Paint.Style.STROKE
     }
     private val wpFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FFCE54")
+        color = Color.parseColor("#2563EB")
         style = Paint.Style.FILL
     }
     private val wpFirstPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#22E58B")
+        color = Color.parseColor("#059669")
         style = Paint.Style.FILL
     }
     private val wpStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#081018")
+        color = Color.parseColor("#FFFFFF")
         strokeWidth = 3f
         style = Paint.Style.STROKE
     }
     private val midpointFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#1D344E")
+        color = Color.parseColor("#E0F2FE")
         style = Paint.Style.FILL
     }
     private val midpointStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#00D3FF")
+        color = Color.parseColor("#0284C7")
         strokeWidth = 2f
         style = Paint.Style.STROKE
         pathEffect = DashPathEffect(floatArrayOf(4f, 4f), 0f)
     }
     private val wpLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#081018")
+        color = Color.parseColor("#FFFFFF")
         textSize = 22f
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.CENTER
     }
     private val distLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#B9CEE6")
+        color = Color.parseColor("#334155")
         textSize = 18f
-        typeface = Typeface.MONOSPACE
+        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         textAlign = Paint.Align.CENTER
     }
     private val infoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#9BB0C9")
+        color = Color.parseColor("#475569")
         textSize = 20f
-        typeface = Typeface.MONOSPACE
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
     fun setOnWaypointsChangedListener(listener: (List<Wgs84Point>) -> Unit) {

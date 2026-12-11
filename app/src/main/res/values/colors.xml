@@ -1,21 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_bg">#09111B</color>
-    <color name="bg_cockpit">#081018</color>
-    <color name="bg_surface">#0F1926</color>
-    <color name="bg_card">#152336</color>
-    <color name="bg_card_elevated">#1B2D44</color>
-    <color name="border_subtle">#263D5C</color>
+    <!-- Crisp Daylight Enterprise Aviation Palette -->
+    <color name="ic_launcher_bg">#2563EB</color>
+    <color name="bg_cockpit">#E9EEF5</color>
+    <color name="bg_surface">#F4F6FA</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_card_elevated">#F8FAFC</color>
+    <color name="bg_input">#F8FAFC</color>
+    <color name="border_subtle">#E2E8F0</color>
+    <color name="border_strong">#CBD5E1</color>
 
-    <color name="accent_cyan">#00D3FF</color>
-    <color name="accent_amber">#FFCE54</color>
-    <color name="accent_blue">#20A3F5</color>
+    <!-- High-Contrast Brand & Semantic Accents (WCAG-safe on light backgrounds) -->
+    <color name="accent_cyan">#0284C7</color>
+    <color name="accent_blue">#1D4ED8</color>
+    <color name="accent_blue_bright">#2563EB</color>
+    <color name="accent_amber">#B45309</color>
 
-    <color name="status_ok">#22E58B</color>
-    <color name="status_warn">#FFAA2C</color>
-    <color name="status_danger">#FF4D5A</color>
+    <color name="status_ok">#059669</color>
+    <color name="status_warn">#D97706</color>
+    <color name="status_danger">#DC2626</color>
 
-    <color name="text_primary">#F0F6FC</color>
-    <color name="text_secondary">#9BB0C9</color>
-    <color name="text_muted">#637B99</color>
+    <!-- Crisp Light-Mode Typography Hierarchy -->
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#64748B</color>
+    <color name="text_on_solid">#FFFFFF</color>
 </resources>

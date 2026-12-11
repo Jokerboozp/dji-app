@@ -18,13 +18,14 @@
     <!-- Secondary PIP FPV Card (top-left below topbar, tap to swap primary/secondary) -->
     <LinearLayout
         android:id="@+id/simSecondaryPipCard"
-        android:layout_width="148dp"
-        android:layout_height="84dp"
+        android:layout_width="156dp"
+        android:layout_height="88dp"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="52dp"
+        android:layout_marginTop="56dp"
         android:background="@drawable/bg_glass_panel"
+        android:elevation="4dp"
         android:orientation="vertical"
-        android:padding="7dp"
+        android:padding="9dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -34,9 +35,9 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="副路: FPV 广角"
-            android:textColor="@color/accent_cyan"
-            android:textSize="10sp"
+            android:text="副路 · FPV 广角"
+            android:textColor="@color/text_primary"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -44,7 +45,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="点击切换主/副画面"
+            android:text="轻触切换主/副视场"
             android:textColor="@color/text_secondary"
             android:textSize="10sp" />
     </LinearLayout>
@@ -74,21 +75,21 @@
 
         <TextView
             android:id="@+id/btnSimCycleLens"
-            android:layout_width="74dp"
-            android:layout_height="26dp"
-            android:layout_marginBottom="4dp"
-            android:background="@drawable/bg_pill_cyan"
+            android:layout_width="78dp"
+            android:layout_height="28dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/bg_btn_primary"
             android:gravity="center"
             android:text="切换镜头"
-            android:textColor="@color/accent_cyan"
-            android:textSize="10sp"
+            android:textColor="@color/text_on_solid"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnSimGimbalCenter"
-            android:layout_width="74dp"
+            android:layout_width="78dp"
             android:layout_height="26dp"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="5dp"
             android:background="@drawable/bg_pill_dark"
             android:gravity="center"
             android:text="云台回中"
@@ -96,7 +97,7 @@
             android:textSize="10sp" />
 
         <LinearLayout
-            android:layout_width="74dp"
+            android:layout_width="78dp"
             android:layout_height="26dp"
             android:orientation="horizontal">
 

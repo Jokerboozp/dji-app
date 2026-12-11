@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.FireOps" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/accent_cyan</item>
+    <style name="Theme.FireOps" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/accent_blue_bright</item>
         <item name="colorPrimaryVariant">@color/accent_blue</item>
-        <item name="colorOnPrimary">#071019</item>
+        <item name="colorOnPrimary">@color/text_on_solid</item>
         <item name="colorSecondary">@color/accent_amber</item>
-        <item name="colorOnSecondary">#071019</item>
+        <item name="colorOnSecondary">@color/text_on_solid</item>
         <item name="android:windowBackground">@color/bg_cockpit</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:statusBarColor">@color/bg_cockpit</item>
-        <item name="android:navigationBarColor">@color/bg_cockpit</item>
+        <item name="android:statusBarColor">@color/bg_surface</item>
+        <item name="android:navigationBarColor">@color/bg_surface</item>
         <item name="android:windowFullscreen">true</item>
+        <item name="colorControlActivated">@color/accent_blue_bright</item>
     </style>
 
-    <style name="Theme.FireOps.Dialog" parent="Theme.MaterialComponents.Dialog">
+    <style name="Theme.FireOps.Dialog" parent="Theme.MaterialComponents.Light.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="colorPrimary">@color/accent_cyan</item>
+        <item name="colorPrimary">@color/accent_blue_bright</item>
         <item name="colorSecondary">@color/accent_amber</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>

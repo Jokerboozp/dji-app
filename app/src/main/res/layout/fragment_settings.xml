@@ -48,8 +48,8 @@
             android:id="@+id/etHttpUrl"
             android:layout_width="match_parent"
             android:layout_height="32dp"
-            android:background="@drawable/bg_pill_dark"
-            android:paddingHorizontal="8dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingHorizontal="10dp"
             android:singleLine="true"
             android:textColor="@color/text_primary"
             android:textSize="11sp" />
@@ -66,8 +66,8 @@
             android:id="@+id/etEmqxUrl"
             android:layout_width="match_parent"
             android:layout_height="32dp"
-            android:background="@drawable/bg_pill_dark"
-            android:paddingHorizontal="8dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingHorizontal="10dp"
             android:singleLine="true"
             android:textColor="@color/text_primary"
             android:textSize="11sp" />
@@ -141,8 +141,8 @@
             android:id="@+id/etH5Url"
             android:layout_width="match_parent"
             android:layout_height="32dp"
-            android:background="@drawable/bg_pill_dark"
-            android:paddingHorizontal="8dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingHorizontal="10dp"
             android:singleLine="true"
             android:textColor="@color/text_primary"
             android:textSize="11sp" />
