@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <!-- Connection & LWT Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_panel"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <TextView
+                android:id="@+id/tvEmqxConnHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="EMQX (MQTT 5.0) 实时通道"
+                android:textColor="@color/status_ok"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvEmqxMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="monospace"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <!-- Interactive Downlink Simulator Buttons (Debug / Demo only) -->
+        <LinearLayout
+            android:id="@+id/layoutEmqxSimSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="模拟 EMQX 下行信令注入 (验证幂等 / 过期 / ACK)"
+            android:textColor="@color/accent_amber"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnSimRemoteTakeoff"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_green"
+                android:gravity="center"
+                android:text="远程起飞"
+                android:textColor="@color/status_ok"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnSimExpiredCmd"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_amber"
+                android:gravity="center"
+                android:text="过期指令"
+                android:textColor="@color/accent_amber"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/btnSimRemotePause"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="0.9"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="暂停"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/btnSimRemoteResume"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_weight="0.9"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="继续"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnSimPtzDown"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_cyan"
+                android:gravity="center"
+                android:text="PTZ 下俯"
+                android:textColor="@color/accent_cyan"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/btnSimPtzRecenter"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_cyan"
+                android:gravity="center"
+                android:text="PTZ 回中"
+                android:textColor="@color/accent_cyan"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/btnSimLwtDisconnect"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_red"
+                android:gravity="center"
+                android:text="断线LWT/重连"
+                android:textColor="@color/status_danger"
+                android:textSize="10sp" />
+        </LinearLayout>
+        </LinearLayout>
+
+        <!-- Compact 500ms Telemetry Inspector -->
+        <TextView
+            android:id="@+id/tvEmqxTelemetryHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="500ms 紧凑遥测 (QoS 0 · 0 B)"
+            android:textColor="@color/accent_cyan"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEmqxTelemetryJson"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:background="@drawable/bg_card_panel"
+            android:fontFamily="monospace"
+            android:padding="8dp"
+            android:text="任务进入 Active 飞行态后每 500ms 发布紧凑数值帧..."
+            android:textColor="@color/text_primary"
+            android:textSize="10sp" />
+
+        <!-- Status Retained Inspector -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="设备与任务状态快照 (QoS 1 · Retained)"
+            android:textColor="@color/accent_cyan"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEmqxStatusJson"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:background="@drawable/bg_card_panel"
+            android:fontFamily="monospace"
+            android:padding="8dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <!-- Cmd & Ack Log -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="下行指令与回执 (uav/{rcSn}/cmd -> cmd/ack)"
+            android:textColor="@color/accent_cyan"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEmqxAckLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:background="@drawable/bg_card_panel"
+            android:fontFamily="monospace"
+            android:padding="8dp"
+            android:text="暂无指令记录"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+    </LinearLayout>
+</ScrollView>
