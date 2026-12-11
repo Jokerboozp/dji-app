@@ -173,6 +173,8 @@ interface LiveStreamGateway {
 interface MegaphoneGateway {
     val megaphoneState: StateFlow<MegaphoneState>
     suspend fun startRealtimeSpeak(): AppResult<Unit>
+    suspend fun startRemoteRealtimeSpeak(): AppResult<Unit> = startRealtimeSpeak()
+    fun pushRemotePcm16(frame: ByteArray) = Unit
     suspend fun stopRealtimeSpeak(): AppResult<Unit>
     fun pushRecordedAudio(file: File, clipName: String): Flow<Int>
     fun pushTtsText(text: String): Flow<Int>

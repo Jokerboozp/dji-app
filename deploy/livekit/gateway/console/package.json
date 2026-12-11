@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "dependencies": {
+    "livekit-client": "2.15.4"
+  }
+}

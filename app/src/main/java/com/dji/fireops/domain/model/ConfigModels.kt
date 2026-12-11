@@ -46,9 +46,15 @@ data class AppConfig(
     // Firefighting safety margin
     val fireSafetyMarginMeters: Double = 25.0,
 
-    // RTMP Live streaming config
+    // Managed LiveKit media plane and RTMP live streaming config
+    val managedMediaEnabled: Boolean = true,
+    val mediaGatewayUrl: String = "http://192.168.2.63:8090",
+    val mediaApiKey: String = "fireops-dev-media-key",
+    val liveKitWsUrl: String = "ws://192.168.2.63:7880",
     val liveQualityCode: Int = 2,      // 1=SD, 2=HD, 3=FULL_HD
     val liveAutoBitrate: Boolean = true,
+    val liveAutoReconnect: Boolean = true,
+    val liveMaxReconnectAttempts: Int = 8,
     val liveBitrateProgress: Int = 50,
 
     // Remote takeoff confirmation policy
@@ -76,7 +82,10 @@ data class AppConfig(
         rcLostBehavior = rcLostBehavior.coerceIn(0, 1),
         rcLostAction = rcLostAction.coerceIn(0, 2),
         fireSafetyMarginMeters = fireSafetyMarginMeters.coerceIn(10.0, 150.0),
+        mediaGatewayUrl = mediaGatewayUrl.trim().trimEnd('/').ifBlank { DEFAULT.mediaGatewayUrl },
+        liveKitWsUrl = liveKitWsUrl.trim().trimEnd('/').ifBlank { DEFAULT.liveKitWsUrl },
         liveQualityCode = liveQualityCode.coerceIn(1, 3),
+        liveMaxReconnectAttempts = liveMaxReconnectAttempts.coerceIn(0, 20),
         liveBitrateProgress = liveBitrateProgress.coerceIn(0, 100)
     )
 

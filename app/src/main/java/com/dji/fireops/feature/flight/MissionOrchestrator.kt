@@ -34,6 +34,7 @@ import com.dji.fireops.domain.port.StoragePort
 import com.dji.fireops.domain.validator.AltitudeCheckResult
 import com.dji.fireops.domain.validator.AltitudeSafetyValidator
 import com.dji.fireops.domain.validator.OrderPreFlightValidator
+import com.dji.fireops.feature.media.MediaGatewayPort
 import com.dji.fireops.feature.route.GeoJsonRouteParser
 import com.dji.fireops.feature.telemetry.TelemetryPublisher
 import com.dji.fireops.network.mqtt.CmdAckCode
@@ -41,7 +42,10 @@ import com.dji.fireops.network.mqtt.DeviceStateEnum
 import com.dji.fireops.network.mqtt.DeviceStatusPayload
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,6 +58,15 @@ import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class LiveRuntimeSnapshot(
+    val phase: String = "IDLE",
+    val reconnectAttempts: Int = 0,
+    val lastError: String? = null
+)
+
+internal fun liveReconnectDelayMs(attempt: Int): Long =
+    (1_000L * (1L shl attempt.coerceIn(0, 5))).coerceAtMost(30_000L)
 
 /**
  * Dual-source mission state machine orchestrating local UI actions, EMQX remote commands,
@@ -78,7 +91,8 @@ class MissionOrchestrator @Inject constructor(
     private val kmzGenerator: KmzGeneratorPort,
     private val telemetryPublisher: TelemetryPublisher,
     private val emqxClientManager: EmqxPort,
-    private val simulationFlightEngine: SimulationFlightEngine
+    private val simulationFlightEngine: SimulationFlightEngine,
+    private val mediaGatewayClient: MediaGatewayPort
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val commandMutex = Mutex()
@@ -88,6 +102,11 @@ class MissionOrchestrator @Inject constructor(
 
     private val _rcSerialNumber = MutableStateFlow("RC-PENDING")
     val rcSerialNumber: StateFlow<String> = _rcSerialNumber.asStateFlow()
+
+    private val _liveRuntime = MutableStateFlow(LiveRuntimeSnapshot())
+    val liveRuntime: StateFlow<LiveRuntimeSnapshot> = _liveRuntime.asStateFlow()
+    private var liveReconnectJob: Job? = null
+    @Volatile private var liveStopRequested = false
 
     private var activeMissionFileName: String? = null
     private var lastDeviceStateForEmqx: String? = null
@@ -101,6 +120,7 @@ class MissionOrchestrator @Inject constructor(
 
     init {
         observePassiveAircraftAndWaylineFlows()
+        observeLiveReconnect()
         initializeRcAndEmqx()
         observeNetworkRecovery()
         attemptSessionRecovery()
@@ -250,7 +270,76 @@ class MissionOrchestrator @Inject constructor(
         if (cur !is SortieSessionState.Active) {
             return AppResult.Failure(AppError.Validation("NO_ACTIVE_SORTIE", "当前无执行中架次，无法重连图传"))
         }
+        liveStopRequested = false
+        liveReconnectJob?.cancel()
+        _liveRuntime.value = LiveRuntimeSnapshot(phase = "STARTING")
         return startLiveForActiveOrder(cur.order, cameraStreamGateway.primarySource.value.index)
+    }
+
+    suspend fun stopLiveStream(): AppResult<Unit> {
+        liveStopRequested = true
+        liveReconnectJob?.cancel()
+        _liveRuntime.value = LiveRuntimeSnapshot(phase = "STOPPED")
+        val result = liveStreamGateway.stopLive()
+        if (preferences.currentConfigSnapshot().managedMediaEnabled) {
+            scope.launch {
+                runCatching { mediaGatewayClient.setRecording(_rcSerialNumber.value, start = false) }
+            }
+        }
+        return result
+    }
+
+    private fun observeLiveReconnect() {
+        scope.launch {
+            var wasStreaming = false
+            liveStreamGateway.liveState.collect { live ->
+                if (live.isStreaming) {
+                    wasStreaming = true
+                    liveStopRequested = false
+                    _liveRuntime.value = LiveRuntimeSnapshot(phase = "STREAMING")
+                } else {
+                    val error = live.lastError
+                    if (!liveStopRequested && (wasStreaming || error != null)) {
+                        wasStreaming = false
+                        _liveRuntime.value = _liveRuntime.value.copy(
+                            phase = "RECONNECTING",
+                            lastError = error ?: "RTMP 推流中断"
+                        )
+                        scheduleLiveReconnect()
+                    } else if (!liveStopRequested) {
+                        _liveRuntime.value = _liveRuntime.value.copy(lastError = error)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun scheduleLiveReconnect() {
+        if (liveReconnectJob?.isActive == true || liveStopRequested) return
+        liveReconnectJob = scope.launch {
+            val cfg = preferences.currentConfigSnapshot()
+            if (!cfg.liveAutoReconnect || _sessionState.value !is SortieSessionState.Active) {
+                _liveRuntime.value = _liveRuntime.value.copy(phase = "FAILED")
+                return@launch
+            }
+            for (attempt in 1..cfg.liveMaxReconnectAttempts) {
+                if (liveStopRequested) return@launch
+                _liveRuntime.value = LiveRuntimeSnapshot(
+                    phase = "RECONNECTING",
+                    reconnectAttempts = attempt,
+                    lastError = _liveRuntime.value.lastError
+                )
+                delay(liveReconnectDelayMs(attempt - 1))
+                val active = _sessionState.value as? SortieSessionState.Active ?: return@launch
+                when (val result = startLiveForActiveOrder(active.order, cameraStreamGateway.primarySource.value.index)) {
+                    is AppResult.Success -> return@launch
+                    is AppResult.Failure -> {
+                        _liveRuntime.value = _liveRuntime.value.copy(lastError = result.error.message)
+                    }
+                }
+            }
+            _liveRuntime.value = _liveRuntime.value.copy(phase = "FAILED", lastError = "直播自动重连次数已耗尽")
+        }
     }
 
     private suspend fun startLiveForActiveOrder(
@@ -258,10 +347,15 @@ class MissionOrchestrator @Inject constructor(
         cameraIndex: com.dji.fireops.dji.CameraIndexCompat
     ): AppResult<Unit> {
         val secret = order.cameraWeRtcSecret()
-            ?: return AppResult.Failure(AppError.Validation("NO_RTMP_SECRET", "当前工单未配置图传推流密钥"))
         val cfg = preferences.currentConfigSnapshot()
-        val rtmpUrl = cfg.rtmpHostPrefix.trimEnd('/') + "/" + secret
-        return liveStreamGateway.startLive(
+        val provision = if (cfg.managedMediaEnabled && !cfg.demoModeEnabled) {
+            runCatching { mediaGatewayClient.provision(_rcSerialNumber.value) }.getOrElse { error ->
+                return AppResult.Failure(AppError.Network("获取 LiveKit 推流配置失败: ${error.message}", error))
+            }
+        } else null
+        val rtmpUrl = provision?.rtmpUrl ?: secret?.let { cfg.rtmpHostPrefix.trimEnd('/') + "/" + it }
+            ?: return AppResult.Failure(AppError.Validation("NO_RTMP_SECRET", "当前工单未配置图传推流密钥"))
+        val result = liveStreamGateway.startLive(
             LiveConfig(
                 rtmpUrl = rtmpUrl,
                 qualityCode = cfg.liveQualityCode,
@@ -270,6 +364,16 @@ class MissionOrchestrator @Inject constructor(
                 cameraIndex = cameraIndex
             )
         )
+        if (result is AppResult.Failure) {
+            _liveRuntime.value = _liveRuntime.value.copy(phase = "RECONNECTING", lastError = result.error.message)
+            scheduleLiveReconnect()
+        } else if (provision?.recordingEnabled == true) {
+            scope.launch {
+                runCatching { mediaGatewayClient.setRecording(_rcSerialNumber.value, start = true) }
+                    .onFailure { Timber.w(it, "LiveKit recording start request failed") }
+            }
+        }
+        return result
     }
 
     private suspend fun rebindLiveCameraSourceIfStreaming(newIndex: com.dji.fireops.dji.CameraIndexCompat) {
@@ -797,7 +901,7 @@ class MissionOrchestrator @Inject constructor(
         if (DjiRuntimeEnvironment.mode == RuntimeMode.SIMULATION) {
             simulationFlightEngine.resetToGroundHome()
         }
-        runCatching { liveStreamGateway.stopLive() }
+        runCatching { stopLiveStream() }
         activeMissionFileName = null
 
         // 2. Immediately stop telemetry + notify server via EMQX status = IDLE (NO fake (0,0) coords!)

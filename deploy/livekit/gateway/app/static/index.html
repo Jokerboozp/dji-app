@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FireOps 指挥媒体台</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,"Microsoft YaHei",sans-serif;background:#07111f;color:#dce9f5}*{box-sizing:border-box}body{margin:0;padding:24px}h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:0 0 14px;color:#79d9ff}.muted{color:#8196aa;font-size:12px}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px}.card{background:#0d1b2b;border:1px solid #1e3449;border-radius:14px;padding:16px;margin-bottom:16px}label{display:block;font-size:12px;color:#9eb2c5;margin:10px 0 5px}input,textarea,button{font:inherit;border-radius:8px;border:1px solid #2b435a;background:#091522;color:#e4f2ff;padding:9px}input,textarea{width:100%}textarea{min-height:70px;resize:vertical}button{cursor:pointer;background:#153650;border-color:#2d6d91;margin:6px 6px 0 0}button:hover{background:#1b4b6c}button.primary{background:#087b9f}button.danger{background:#6e2932}button:disabled{opacity:.45;cursor:wait}video{width:100%;aspect-ratio:16/9;background:#02070c;border-radius:10px;object-fit:contain}#status{white-space:pre-wrap;font:12px/1.6 ui-monospace,Consolas,monospace;color:#9fc1d7;max-height:280px;overflow:auto}.row{display:flex;gap:10px}.row>div{flex:1}.online{color:#53dfa2}.offline{color:#ff8993}@media(max-width:900px){.grid{grid-template-columns:1fr}body{padding:12px}}
+  </style>
+</head>
+<body>
+<h1>FireOps 指挥媒体台</h1>
+<div class="muted">低延迟观看 · WebRTC 远程喊话 · 远程 TTS · 直播控制 · 服务端录像</div>
+<div class="card">
+  <div class="row"><div><label>设备 / 遥控器 SN</label><input id="device" value="RC-SIM-001" autocomplete="off"></div><div><label>媒体网关 API Key（仅保存在当前页面内存）</label><input id="key" type="password" autocomplete="off"></div></div>
+  <button class="primary" onclick="connectViewer()">连接实时画面</button><button onclick="disconnectViewer()">断开观看</button><span id="viewerState" class="muted">未连接</span>
+</div>
+<div class="grid">
+  <div>
+    <div class="card"><h2>无人机实时画面</h2><video id="video" autoplay playsinline controls></video><audio id="audio" autoplay></audio></div>
+    <div class="card"><h2>运行与录制状态</h2><div id="health" class="muted">尚未查询</div><button onclick="recording('start')">开始录像</button><button class="danger" onclick="recording('stop')">停止录像</button><button onclick="refreshHealth()">刷新状态</button></div>
+  </div>
+  <div>
+    <div class="card"><h2>实时远程喊话</h2><div class="muted">浏览器采集麦克风 → LiveKit 音频房 → 遥控器 → DJI Opus → 机载喊话器</div><button class="primary" id="micButton" onclick="toggleMic()">开启麦克风喊话</button><span id="micState" class="muted">未开启</span></div>
+    <div class="card"><h2>远程 TTS</h2><textarea id="tts" maxlength="500" placeholder="请输入需要机载喇叭播报的文字"></textarea><button onclick="sendTts()">下发 TTS</button><button onclick="audioCommand('STOP')">停止全部喊话</button></div>
+    <div class="card"><h2>直播控制</h2><label>执行中工单 ID（起飞/重连需要）</label><input id="order" placeholder="工单 ID"><button onclick="liveCommand('START')">启动 / 重连</button><button class="danger" onclick="liveCommand('STOP')">停止直播</button><button onclick="liveCommand('CAMERA_CYCLE')">切换镜头</button><div class="row"><div><label>画质</label><input id="quality" type="number" min="1" max="3" value="2"></div><div><label>&nbsp;</label><button onclick="liveCommand('SET_QUALITY')">应用画质</button></div></div></div>
+    <div class="card"><h2>命令回执与日志</h2><div id="status">就绪</div></div>
+  </div>
+</div>
+<script src="/assets/livekit-client.umd.min.js"></script>
+<script>
+let viewerRoom=null,micRoom=null,micTrack=null,healthTimer=null;
+const $=id=>document.getElementById(id);
+function log(message){const time=new Date().toLocaleTimeString();$('status').textContent=`[${time}] ${typeof message==='string'?message:JSON.stringify(message,null,2)}\n`+$('status').textContent}
+function device(){return $('device').value.trim()}
+async function api(path,options={}){const response=await fetch(path,{...options,headers:{'X-FireOps-Key':$('key').value,'Content-Type':'application/json',...(options.headers||{})}});const text=await response.text();let body={};try{body=JSON.parse(text)}catch{body={detail:text}}if(!response.ok)throw new Error(body.detail||`HTTP ${response.status}`);return body}
+async function connectViewer(){disconnectViewer();if(!$('key').value)throw new Error('请输入 API Key');const grant=await api(`/v1/media/devices/${encodeURIComponent(device())}/console-token`,{method:'POST'});const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});viewerRoom=room;room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{const element=track.kind===LivekitClient.Track.Kind.Video?$('video'):$('audio');track.attach(element);log(`已订阅 ${track.kind} 轨道`)});room.on(LivekitClient.RoomEvent.Disconnected,()=>{$('viewerState').textContent='已断开'});await room.connect(grant.url,grant.token);$('viewerState').textContent=`已连接 ${grant.room}`;$('viewerState').className='online';refreshHealth();clearInterval(healthTimer);healthTimer=setInterval(refreshHealth,5000)}
+async function disconnectViewer(){if(viewerRoom){await viewerRoom.disconnect();viewerRoom=null}clearInterval(healthTimer);$('viewerState').textContent='未连接';$('viewerState').className='muted'}
+async function toggleMic(){if(micRoom){audioCommand('RTC_STOP').catch(error=>log(`RTC_STOP 下发失败：${error.message}`));micTrack?.stop();await micRoom.disconnect();micRoom=null;micTrack=null;$('micButton').textContent='开启麦克风喊话';$('micButton').className='primary';$('micState').textContent='未开启';$('micState').className='muted';return}const grant=await api(`/v1/media/devices/${encodeURIComponent(device())}/console-token?microphone=true`,{method:'POST'});micTrack=await LivekitClient.createLocalAudioTrack({echoCancellation:true,noiseSuppression:true,autoGainControl:true});micRoom=new LivekitClient.Room();await micRoom.connect(grant.url,grant.token);await micRoom.localParticipant.publishTrack(micTrack);await audioCommand('RTC_START');$('micButton').textContent='停止远程喊话';$('micButton').className='danger';$('micState').textContent=`正在向 ${grant.room} 喊话`;$('micState').className='online'}
+async function pollAck(reqId){for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,700));try{const ack=await api(`/v1/media/commands/${reqId}/ack`);log(ack);if(['COMPLETED','FAILED','EXPIRED'].includes(ack.state))return}catch{}}log(`命令 ${reqId} 暂未收到最终回执`)}
+async function audioCommand(action,fields={}){const result=await api(`/v1/media/devices/${encodeURIComponent(device())}/audio-command`,{method:'POST',body:JSON.stringify({action,...fields})});log(result);pollAck(result.reqId)}
+async function liveCommand(action){const fields={orderId:$('order').value.trim()||null};if(action==='SET_QUALITY')fields.qualityCode=Number($('quality').value);const result=await api(`/v1/media/devices/${encodeURIComponent(device())}/live-command`,{method:'POST',body:JSON.stringify({action,...fields})});log(result);pollAck(result.reqId)}
+function sendTts(){const text=$('tts').value.trim();if(!text)throw new Error('TTS 文本不能为空');audioCommand('TTS',{text})}
+async function recording(action){const result=await api(`/v1/media/devices/${encodeURIComponent(device())}/recording/${action}`,{method:'POST'});log(result);refreshHealth()}
+async function refreshHealth(){if(!device()||!$('key').value)return;try{const health=await api(`/v1/media/devices/${encodeURIComponent(device())}/health`);$('health').textContent=JSON.stringify(health,null,2)}catch(error){$('health').textContent=error.message}}
+window.addEventListener('unhandledrejection',event=>{log(`错误：${event.reason?.message||event.reason}`);event.preventDefault()});
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ leakcanary = "2.14"
 # DJI Official MSDK & WPMZ
 djiSdk = "5.17.0"
 wpmzSdk = "1.0.4.0"
+livekit = "2.9.0"
 
 # AMap SDK (combined 3dmap + location + search avoids duplicate class conflicts)
 amapCombined = "11.3.100_loc11.3.101_sea9.8.1"
@@ -89,6 +90,7 @@ leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-and
 dji-sdk-aircraft = { group = "com.dji", name = "dji-sdk-v5-aircraft", version.ref = "djiSdk" }
 dji-sdk-aircraft-provided = { group = "com.dji", name = "dji-sdk-v5-aircraft-provided", version.ref = "djiSdk" }
 dji-wpmz = { group = "com.dji", name = "wpmzsdk", version.ref = "wpmzSdk" }
+livekit = { module = "io.livekit:livekit-android", version.ref = "livekit" }
 
 # AMap
 amap-combined = { group = "com.amap.api", name = "3dmap-location-search", version.ref = "amapCombined" }

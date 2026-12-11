@@ -84,6 +84,10 @@ class EmqxClientManager @Inject constructor(
 
     private val _incomingPtz = MutableSharedFlow<String>(extraBufferCapacity = 64)
     override val incomingPtz: SharedFlow<String> = _incomingPtz.asSharedFlow()
+    private val _incomingAudioCommands = MutableSharedFlow<String>(extraBufferCapacity = 32)
+    override val incomingAudioCommands: SharedFlow<String> = _incomingAudioCommands.asSharedFlow()
+    private val _incomingLiveCommands = MutableSharedFlow<String>(extraBufferCapacity = 32)
+    override val incomingLiveCommands: SharedFlow<String> = _incomingLiveCommands.asSharedFlow()
 
     override fun connectOrUpdate(rcSn: String, config: AppConfig) {
         val cleanSn = rcSn.trim().ifBlank { config.mockRcSn }
@@ -206,6 +210,31 @@ class EmqxClientManager @Inject constructor(
             .retain(false)
             .payload(raw.toByteArray(StandardCharsets.UTF_8))
             .send()
+    }
+
+    override fun publishAudioAck(ack: MediaAckPayload) =
+        publishMediaMessage(EmqxTopics.audioAck(currentRcSn.ifBlank { currentConfig.mockRcSn }), json.encodeToString(ack))
+
+    override fun publishLiveAck(ack: MediaAckPayload) =
+        publishMediaMessage(EmqxTopics.liveAck(currentRcSn.ifBlank { currentConfig.mockRcSn }), json.encodeToString(ack))
+
+    override fun publishMediaStatus(payload: MediaStatusPayload) =
+        publishMediaMessage(EmqxTopics.mediaStatus(currentRcSn.ifBlank { currentConfig.mockRcSn }), json.encodeToString(payload))
+
+    private fun publishMediaMessage(topic: String, raw: String) {
+        recordLog("PUB", topic, 1, raw)
+        if (currentConfig.demoModeEnabled) return
+        val client = mqttClient ?: return
+        if (_connectionState.value != EmqxConnectionState.CONNECTED) return
+        client.publishWith().topic(topic).qos(MqttQos.AT_LEAST_ONCE).retain(false)
+            .payload(raw.toByteArray(StandardCharsets.UTF_8)).send()
+    }
+
+    fun injectSimulatedMediaCommand(rawJson: String, live: Boolean = false) {
+        val sn = currentRcSn.ifBlank { currentConfig.mockRcSn }
+        val topic = if (live) EmqxTopics.liveCmd(sn) else EmqxTopics.audioCmd(sn)
+        recordLog("SUB", topic, 1, rawJson)
+        if (live) _incomingLiveCommands.tryEmit(rawJson) else _incomingAudioCommands.tryEmit(rawJson)
     }
 
     fun injectSimulatedCommand(rawJson: String) {
@@ -333,6 +362,14 @@ class EmqxClientManager @Inject constructor(
                 recordLog("SUB", topic, 0, payload)
                 _incomingPtz.tryEmit(payload)
             }
+            EmqxTopics.audioCmd(currentRcSn) -> {
+                recordLog("SUB", topic, 1, payload)
+                _incomingAudioCommands.tryEmit(payload)
+            }
+            EmqxTopics.liveCmd(currentRcSn) -> {
+                recordLog("SUB", topic, 1, payload)
+                _incomingLiveCommands.tryEmit(payload)
+            }
         }
     }
 
@@ -348,6 +385,16 @@ class EmqxClientManager @Inject constructor(
         client.subscribeWith()
             .topicFilter(ptzTopic)
             .qos(MqttQos.AT_MOST_ONCE)
+            .send()
+
+        client.subscribeWith()
+            .topicFilter(EmqxTopics.audioCmd(currentRcSn))
+            .qos(MqttQos.AT_LEAST_ONCE)
+            .send()
+
+        client.subscribeWith()
+            .topicFilter(EmqxTopics.liveCmd(currentRcSn))
+            .qos(MqttQos.AT_LEAST_ONCE)
             .send()
     }
 

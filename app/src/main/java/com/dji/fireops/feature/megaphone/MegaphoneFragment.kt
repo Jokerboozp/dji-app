@@ -48,6 +48,7 @@ import javax.inject.Inject
 class MegaphoneFragment : Fragment() {
 
     @Inject lateinit var megaphoneGateway: MegaphoneGateway
+    @Inject lateinit var megaphoneSessions: MegaphoneSessionController
     @Inject lateinit var storageManager: AppStorageManager
 
     private val flightViewModel: FlightViewModel by activityViewModels()
@@ -91,7 +92,7 @@ class MegaphoneFragment : Fragment() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
                 val vol = seekBar?.progress ?: return
                 viewLifecycleOwner.lifecycleScope.launch {
-                    megaphoneGateway.setVolume(vol)
+                    megaphoneSessions.setVolume(vol)
                 }
             }
         })
@@ -99,7 +100,7 @@ class MegaphoneFragment : Fragment() {
         binding.btnMegaphoneLoopToggle.setOnClickListener {
             val nextLoop = !megaphoneGateway.megaphoneState.value.playModeLoop
             viewLifecycleOwner.lifecycleScope.launch {
-                val res = megaphoneGateway.setPlayModeLoop(nextLoop)
+                val res = megaphoneSessions.setPlayModeLoop(nextLoop)
                 if (res is AppResult.Failure) {
                     flightViewModel.notify("切换播放模式失败：${res.error.message}")
                 }
@@ -121,8 +122,7 @@ class MegaphoneFragment : Fragment() {
         binding.btnMegaphoneStopAll.setOnClickListener {
             if (isLocalRecording) stopLocalRecording()
             viewLifecycleOwner.lifecycleScope.launch {
-                megaphoneGateway.stopRealtimeSpeak()
-                megaphoneGateway.stopPlay()
+                megaphoneSessions.stopAll()
             }
         }
 
@@ -133,9 +133,10 @@ class MegaphoneFragment : Fragment() {
                 return@setOnClickListener
             }
             viewLifecycleOwner.lifecycleScope.launch {
-                megaphoneGateway.pushTtsText(text)
-                    .catch { ex -> flightViewModel.notify("TTS 播报失败：${ex.message}") }
-                    .collect { }
+                val result = megaphoneSessions.playTts(text)
+                if (result is AppResult.Failure) {
+                    flightViewModel.notify("TTS 播报失败：${result.error.message}")
+                }
             }
         }
 
@@ -187,9 +188,10 @@ class MegaphoneFragment : Fragment() {
         val isSpeaking = megaphoneGateway.megaphoneState.value.isSpeakingRealtime
         viewLifecycleOwner.lifecycleScope.launch {
             val res = if (isSpeaking) {
-                megaphoneGateway.stopRealtimeSpeak()
+                megaphoneSessions.stopAll()
+                AppResult.Success(Unit)
             } else {
-                megaphoneGateway.startRealtimeSpeak()
+                megaphoneSessions.startLocalRealtime()
             }
             if (res is AppResult.Failure) {
                 flightViewModel.notify("喊话失败：${res.error.message}")
@@ -208,7 +210,7 @@ class MegaphoneFragment : Fragment() {
         localRecordingJob = viewLifecycleOwner.lifecycleScope.launch {
             val stamp = SimpleDateFormat("HHmmss", Locale.US).format(Date())
             val outFile = File(storageManager.audioDir(), "voice_clip_$stamp.wav")
-            val pcmBytes = withContext(Dispatchers.IO) {
+            val recordedBytes = withContext(Dispatchers.IO) {
                 val sampleRate = 16_000
                 val minBuf = AudioRecord.getMinBufferSize(
                     sampleRate,
@@ -222,28 +224,33 @@ class MegaphoneFragment : Fragment() {
                     AudioFormat.ENCODING_PCM_16BIT,
                     minBuf
                 )
-                val baos = ByteArrayOutputStream()
-                if (recorder.state == AudioRecord.STATE_INITIALIZED) {
-                    val buf = ByteArray(minBuf)
-                    runCatching {
-                        recorder.startRecording()
-                        while (isActive && isLocalRecording) {
-                            val read = recorder.read(buf, 0, buf.size)
-                            if (read > 0) baos.write(buf, 0, read)
+                var totalBytes = 0L
+                FileOutputStream(outFile).use { output ->
+                    output.write(ByteArray(44))
+                    if (recorder.state == AudioRecord.STATE_INITIALIZED) {
+                        val buf = ByteArray(minBuf)
+                        runCatching {
+                            recorder.startRecording()
+                            while (isActive && isLocalRecording) {
+                                val read = recorder.read(buf, 0, buf.size)
+                                if (read > 0) {
+                                    output.write(buf, 0, read)
+                                    totalBytes += read
+                                }
+                            }
                         }
+                        runCatching { recorder.stop() }
                     }
-                    runCatching { recorder.stop() }
                 }
                 runCatching { recorder.release() }
-                baos.toByteArray()
+                if (totalBytes > 0) patchWavHeader(outFile, totalBytes, sampleRate)
+                totalBytes
             }
 
-            if (pcmBytes.isNotEmpty()) {
-                withContext(Dispatchers.IO) {
-                    writePcmAsWavFile(outFile, pcmBytes, sampleRate = 16_000)
-                }
+            if (recordedBytes > 0) {
                 flightViewModel.notify("已保存本地录音：${outFile.name}")
             } else {
+                outFile.delete()
                 flightViewModel.notify("录音未采集到有效音频帧（请确认设备麦克风）")
             }
             refreshSavedClipsList()
@@ -332,39 +339,33 @@ class MegaphoneFragment : Fragment() {
         }
     }
 
-    private fun writePcmAsWavFile(outFile: File, pcm: ByteArray, sampleRate: Int) {
-        val totalAudioLen = pcm.size
-        val totalDataLen = totalAudioLen + 36
-        val byteRate = sampleRate * 2
+    private fun patchWavHeader(outFile: File, totalAudioLen: Long, sampleRate: Int) {
+        val audioLen = totalAudioLen.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
             put("RIFF".toByteArray(Charsets.US_ASCII))
-            putInt(totalDataLen)
+            putInt(audioLen + 36)
             put("WAVE".toByteArray(Charsets.US_ASCII))
             put("fmt ".toByteArray(Charsets.US_ASCII))
             putInt(16)
             putShort(1)
             putShort(1)
             putInt(sampleRate)
-            putInt(byteRate)
+            putInt(sampleRate * 2)
             putShort(2)
             putShort(16)
             put("data".toByteArray(Charsets.US_ASCII))
-            putInt(totalAudioLen)
+            putInt(audioLen)
         }.array()
-        FileOutputStream(outFile).use { fos ->
-            fos.write(header)
-            fos.write(pcm)
+        java.io.RandomAccessFile(outFile, "rw").use { file ->
+            file.seek(0)
+            file.write(header)
         }
     }
 
     override fun onDestroyView() {
         stopLocalRecording()
         localRecordingJob?.cancel()
-        if (megaphoneGateway.megaphoneState.value.isSpeakingRealtime) {
-            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                megaphoneGateway.stopRealtimeSpeak()
-            }
-        }
+        // Realtime and remote audio belong to the app-scoped session, not this drawer view.
         super.onDestroyView()
         _binding = null
     }

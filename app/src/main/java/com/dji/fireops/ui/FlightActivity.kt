@@ -31,6 +31,7 @@ import com.dji.fireops.feature.alarm.TargetCalculationDialogFragment
 import com.dji.fireops.feature.flight.SortieMode
 import com.dji.fireops.feature.flight.SortieSessionState
 import com.dji.fireops.feature.flight.WaylineSubState
+import com.dji.fireops.feature.media.MediaCommandCoordinator
 import com.dji.fireops.feature.megaphone.MegaphoneFragment
 import com.dji.fireops.feature.orders.EndOrderDialogFragment
 import com.dji.fireops.feature.orders.FirefightingPlanFragment
@@ -48,9 +49,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class FlightActivity : AppCompatActivity(), FlightDrawerNavigator {
+
+    @Inject lateinit var mediaCommandCoordinator: MediaCommandCoordinator
 
     private val viewModel: FlightViewModel by viewModels()
     private lateinit var binding: ActivityFlightBinding

@@ -11,6 +11,8 @@ import com.dji.fireops.domain.port.OrderGatewayPort
 import com.dji.fireops.domain.port.PendingSyncPort
 import com.dji.fireops.domain.port.PreferencesPort
 import com.dji.fireops.domain.port.StoragePort
+import com.dji.fireops.feature.media.MediaGatewayClient
+import com.dji.fireops.feature.media.MediaGatewayPort
 import com.dji.fireops.feature.route.WpmzKmzGenerator
 import com.dji.fireops.network.NetworkConnectivityMonitor
 import com.dji.fireops.network.mqtt.EmqxClientManager
@@ -51,4 +53,8 @@ abstract class PortsModule {
     @Binds
     @Singleton
     abstract fun bindStoragePort(impl: AppStorageManager): StoragePort
+
+    @Binds
+    @Singleton
+    abstract fun bindMediaGatewayPort(impl: MediaGatewayClient): MediaGatewayPort
 }

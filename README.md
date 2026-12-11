@@ -18,8 +18,9 @@
 - **航线规划**：高德 3D 地图、POI、定位、交互式画布、中点插点、删点、反转、KML/GeoJSON/WPMZ 编解码与上传。
 - **EMQX MQTT 5.0**：500 ms 遥测、Retained 在线状态、LWT 遗嘱、远程指令 ACK、幂等与过期拦截、PTZ 自动停转。
 - **手动报警**：PixelCopy 应用内截屏、画笔标注、激光测距/云台三角推算目标点和图片上传，无需系统录屏授权弹窗。
-- **机载喊话**：实时语音、TTS、音量、单次/循环播放及本地 WAV 录音管理。
-- **运维能力**：RTMP 配置、TLS 策略、DataStore 配置持久化、滚动黑匣子日志和 ZIP 导出。
+- **机载喊话**：本地/WebRTC 实时语音、远程 TTS、远程音频 URL、音量、单次/循环播放及流式 WAV 录音管理。
+- **完整媒体平面**：LiveKit 低延迟观看与远程喊话、RTMP Ingress、服务端 MP4 录像、指挥中心网页。
+- **运维能力**：直播自动重连与远控、媒体 ACK/状态上报、TLS 策略、DataStore 配置持久化、滚动黑匣子日志和 ZIP 导出。
 
 ## 技术栈
 
@@ -29,6 +30,8 @@
 | Android | minSdk 24、targetSdk/compileSdk 35 |
 | DJI | MSDK V5.17.0、官方 UXSDK V5、WPMZ 1.0.4.0 |
 | 网络 | Retrofit、OkHttp、HiveMQ MQTT 5.0 Client |
+| 实时媒体 | LiveKit Android SDK、RTMP Ingress、WebRTC、LiveKit Egress |
+| 自托管服务端 | FastAPI、Python 3.13、Docker Compose、Redis、原生指挥台 H5 |
 | 地图与地形 | 高德 3D/定位/搜索、MapLibre、Cesium H5 + JSBridge |
 | 数据与日志 | DataStore、Kotlin Serialization、Timber、按天 gzip 日志 |
 | 构建与测试 | AGP 8.7.0、Gradle Version Catalog、KSP、JUnit4、Turbine |
@@ -53,6 +56,7 @@ dji-app/
 │       │   └── res/             # 浅色主题、布局与矢量资源
 │       └── test/                # JVM 单元测试
 ├── dji-uxsdk/                   # 官方 DJI UXSDK V5 独立模块
+├── deploy/livekit/              # LiveKit、Ingress、Egress、媒体网关与指挥台
 ├── gradle/libs.versions.toml    # 统一依赖版本
 └── local.properties             # 本机 SDK、Key 与签名配置（不入库）
 ```
@@ -65,6 +69,9 @@ dji-app/
 | 任务状态机 | `app/src/main/java/com/dji/fireops/feature/flight/MissionOrchestrator.kt` |
 | 真机/仿真环境切换 | `app/src/main/java/com/dji/fireops/application/DjiRuntimeEnvironment.kt` |
 | EMQX 客户端 | `app/src/main/java/com/dji/fireops/network/mqtt/EmqxClientManager.kt` |
+| 远程媒体控制与状态 | `app/src/main/java/com/dji/fireops/feature/media/MediaCommandCoordinator.kt` |
+| WebRTC 远程喊话 | `app/src/main/java/com/dji/fireops/feature/media/LiveKitRemoteVoiceController.kt` |
+| 自托管部署与联调 | `deploy/livekit/README.md` |
 | 11 个 HTTP OpenAPI | `app/src/main/java/com/dji/fireops/network/http/OpenApiService.kt` |
 | 航线与 WPMZ | `app/src/main/java/com/dji/fireops/feature/route/` |
 | 灭火规划与地形校核 | `app/src/main/java/com/dji/fireops/feature/orders/FirefightingPlanFragment.kt`、`feature/terrain/` |
@@ -129,7 +136,7 @@ app/build/outputs/apk/debug/app-debug.apk
 app/build/outputs/apk/release/app-release.apk
 ```
 
-当前测试覆盖任务状态机、起飞前校验、坐标与高度、安全裕量、目标点计算、KML/GeoJSON/WPMZ、REST、Cesium 合约、EMQX 遥测与远程指令，共 10 个测试类、37 项 JVM 测试。
+当前测试覆盖任务状态机、起飞前校验、坐标与高度、安全裕量、目标点计算、KML/GeoJSON/WPMZ、REST、Cesium 合约、EMQX 遥测与远程指令、直播退避、媒体配置和 PCM 重采样，共 11 个测试类、42 项 JVM 测试。媒体服务端另有 8 项 FastAPI/Ingress/Token/ACK/错误码测试。
 
 ## 在 Android 模拟器中运行
 
@@ -173,7 +180,8 @@ Debug 构建包含 LeakCanary。为避免启动到其诊断页面，建议使用
 - HTTP REST Base URL；
 - EMQX Broker、用户名、密码和 TLS 信任策略；
 - Cesium H5 地址；
-- RTMP 推流前缀与码率；
+- LiveKit 媒体网关、API Key、WebSocket 地址、自动重连与最大重试次数；
+- RTMP 推流前缀与码率（演示/回退）；
 - 航线、返航、失联和消防安全参数。
 
 ## 服务端协议概览
@@ -189,8 +197,13 @@ HTTP 工单与文件业务保留在 `OpenApiService`，实时遥测和远程飞�
 | `uav/{rcSn}/cmd` | Server → App | QoS 1 | 起飞、暂停、继续、停止、返航等指令 |
 | `uav/{rcSn}/cmd/ack` | App → Server | QoS 1，非 Retained | 指令接收、进度、完成或拒绝回执 |
 | `uav/{rcSn}/ptz` | Server → App | QoS 0 | 云台控制，带 600 ms 自动停止看门狗 |
+| `uav/{rcSn}/audio/cmd` | Server → App | QoS 1 | TTS、远程音频、RTC、音量和停止命令 |
+| `uav/{rcSn}/audio/ack` | App → Server | QoS 1 | 音频受理、下载、上传、完成或失败回执 |
+| `uav/{rcSn}/live/cmd` | Server → App | QoS 1 | 直播启动、停止、重连、画质和镜头控制 |
+| `uav/{rcSn}/live/ack` | App → Server | QoS 1 | 直播命令回执 |
+| `uav/{rcSn}/media/status` | App → Server | QoS 1 | FPS、码率、重连次数、错误与 RTC 状态，2 秒周期 |
 
-远程指令具有有效期和幂等控制；远程起飞可配置为需要飞手在 10 秒内人工确认，超时默认拒绝。
+远程指令具有有效期和幂等控制；远程起飞可配置为需要飞手在 10 秒内人工确认，超时默认拒绝。持续媒体不经过 MQTT，完整协议与部署见 `deploy/livekit/README.md`。
 
 ## 外场部署前检查
 
@@ -198,7 +211,7 @@ HTTP 工单与文件业务保留在 `OpenApiService`，实时遥测和远程飞�
 2. 在目标 `arm64-v8a` 遥控器上验证 MSDK 注册、USB Accessory、相机索引、视频流和官方 UXSDK 组件。
 3. 验证真实 WPMZ/KMZ 上传、起飞、暂停、继续、返航、结单与进程恢复。
 4. 验证 PixelCopy 对真实视频 `SurfaceView` 的截屏效果。
-5. 验证 Opus 实时喊话、TTS、WAV 播报和 RTMP 推流。
+5. 按 `deploy/livekit/README.md` 验证 Opus/WebRTC 实时喊话、远程 TTS、WAV 播报、RTMP 推流、低延迟观看、自动重连和服务端录像。
 6. 核对服务端 OpenAPI、EMQX Topic/载荷、TLS 证书和 Cesium JSBridge 合约。
 7. 在受控环境完成全部安全测试后，再进行真实飞行；模拟器通过不等同于飞行安全认证。
 

@@ -486,12 +486,109 @@
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="3. LiveKit 托管媒体与远程喊话"
+            android:textColor="@color/accent_cyan"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Switch
+            android:id="@+id/switchManagedMedia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="启用自托管媒体网关（正式模式）"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="媒体网关地址（http:// 或 https://）"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <EditText
+            android:id="@+id/etMediaGatewayUrl"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LiveKit WebSocket 地址（ws:// 或 wss://）"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <EditText
+            android:id="@+id/etLiveKitWsUrl"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="媒体网关 API Key"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <EditText
+            android:id="@+id/etMediaApiKey"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_input_field"
+            android:inputType="textPassword"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Switch
+                android:id="@+id/switchLiveAutoReconnect"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="直播断流自动重连"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp" />
+
+            <EditText
+                android:id="@+id/etLiveMaxReconnect"
+                android:layout_width="90dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_input_field"
+                android:gravity="center"
+                android:inputType="number"
+                android:hint="最大次数"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
         <!-- RTMP Live Config -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="3. RTMP 直播推流参数"
+            android:text="4. RTMP 直播推流参数（演示 / 回退）"
             android:textColor="@color/accent_cyan"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -572,7 +669,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="4. 版本、专属存储与飞行黑匣子日志"
+            android:text="5. 版本、专属存储与飞行黑匣子日志"
             android:textColor="@color/accent_amber"
             android:textSize="11.5sp"
             android:textStyle="bold" />

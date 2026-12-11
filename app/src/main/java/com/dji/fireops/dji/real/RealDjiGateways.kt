@@ -86,7 +86,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,6 +102,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -810,6 +814,8 @@ class RealMegaphoneGateway @Inject constructor(
     private var audioRecordHandler: AudioRecordHandler? = null
     @Volatile
     private var opusEncoder: OpusEncoder? = null
+    private val remotePcmQueue = Channel<ByteArray>(capacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private var remotePcmJob: kotlinx.coroutines.Job? = null
 
     init {
         audioScope.launch {
@@ -935,6 +941,61 @@ class RealMegaphoneGateway @Inject constructor(
         }
     }
 
+    override suspend fun startRemoteRealtimeSpeak(): AppResult<Unit> = withContext(audioDispatcher) {
+        releaseAudioPipeline()
+        val mgr = MegaphoneManager.getInstance()
+        val modeRes = performCallbackUnit { cb -> mgr.setWorkMode(WorkMode.REAL_TIME, cb) }
+        if (modeRes is AppResult.Failure) return@withContext modeRes
+        val startRes = performCallbackUnit { cb -> mgr.startRealTimeTransmission(cb) }
+        if (startRes is AppResult.Failure) return@withContext startRes
+        return@withContext runCatching {
+            val recorder = AudioRecordHandler.getInstance().apply { init() }
+            val encoder = OpusEncoder().apply {
+                config(recorder.audioConfig)
+                setEncodedDataCallback { data, size ->
+                    if (size > 0) {
+                        mgr.sendRealTimeDataToMegaphone(data, size, object : CommonCallbacks.CompletionCallback {
+                            override fun onSuccess() = Unit
+                            override fun onFailure(error: IDJIError) {
+                                Timber.w("Remote megaphone Opus send error: %s", error.description())
+                            }
+                        })
+                    }
+                }
+                start()
+            }
+            audioRecordHandler = recorder
+            opusEncoder = encoder
+            remotePcmJob = audioScope.launch {
+                val pending = ByteArrayOutputStream()
+                for (chunk in remotePcmQueue) {
+                    pending.write(chunk)
+                    while (pending.size() >= 640) {
+                        val bytes = pending.toByteArray()
+                        encoder.putData(bytes.copyOfRange(0, 640))
+                        pending.reset()
+                        if (bytes.size > 640) pending.write(bytes, 640, bytes.size - 640)
+                        delay(20)
+                    }
+                }
+            }
+            _megaphoneState.value = _megaphoneState.value.copy(
+                isSpeakingRealtime = true,
+                isPlaying = false,
+                workModeLabel = "远程实时喊话",
+                statusText = "WebRTC PCM → DJI Opus 广播中"
+            )
+            AppResult.Success(Unit)
+        }.getOrElse { ex ->
+            releaseAudioPipeline()
+            AppResult.Failure(AppError.Unknown("启动远程音频 Opus 编码失败: ${ex.message}", ex))
+        }
+    }
+
+    override fun pushRemotePcm16(frame: ByteArray) {
+        if (frame.isNotEmpty()) remotePcmQueue.trySend(frame)
+    }
+
     override suspend fun stopRealtimeSpeak(): AppResult<Unit> = withContext(audioDispatcher) {
         releaseAudioPipeline()
         val mgr = MegaphoneManager.getInstance()
@@ -945,6 +1006,9 @@ class RealMegaphoneGateway @Inject constructor(
     }
 
     private fun releaseAudioPipeline() {
+        remotePcmJob?.cancel()
+        remotePcmJob = null
+        while (remotePcmQueue.tryReceive().isSuccess) { /* drop stale remote audio */ }
         runCatching { audioRecordHandler?.stop() }
         runCatching { audioRecordHandler?.release() }
         runCatching { opusEncoder?.release() }

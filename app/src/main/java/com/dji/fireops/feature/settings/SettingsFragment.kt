@@ -130,6 +130,12 @@ class SettingsFragment : Fragment() {
                             b.etEmqxPass.setText(cfg.emqxPassword)
                             b.etH5Url.setText(cfg.h5BaseUrl)
                             b.etRtmpHost.setText(cfg.rtmpHostPrefix)
+                            b.switchManagedMedia.isChecked = cfg.managedMediaEnabled
+                            b.etMediaGatewayUrl.setText(cfg.mediaGatewayUrl)
+                            b.etMediaApiKey.setText(cfg.mediaApiKey)
+                            b.etLiveKitWsUrl.setText(cfg.liveKitWsUrl)
+                            b.switchLiveAutoReconnect.isChecked = cfg.liveAutoReconnect
+                            b.etLiveMaxReconnect.setText(cfg.liveMaxReconnectAttempts.toString())
                             b.etMockRcSn.setText(cfg.mockRcSn)
                             b.spinnerTlsMode.setSelection(cfg.tlsTrustMode.ordinal.coerceIn(0, 2))
 
@@ -218,6 +224,13 @@ class SettingsFragment : Fragment() {
                     emqxPassword = b.etEmqxPass.text.toString(),
                     h5BaseUrl = b.etH5Url.text.toString(),
                     rtmpHostPrefix = b.etRtmpHost.text.toString(),
+                    managedMediaEnabled = b.switchManagedMedia.isChecked,
+                    mediaGatewayUrl = b.etMediaGatewayUrl.text.toString(),
+                    mediaApiKey = b.etMediaApiKey.text.toString(),
+                    liveKitWsUrl = b.etLiveKitWsUrl.text.toString(),
+                    liveAutoReconnect = b.switchLiveAutoReconnect.isChecked,
+                    liveMaxReconnectAttempts = b.etLiveMaxReconnect.text.toString().toIntOrNull()
+                        ?: cur.liveMaxReconnectAttempts,
                     mockRcSn = if (BuildConfig.DEBUG) b.etMockRcSn.text.toString() else cur.mockRcSn,
                     tlsTrustMode = selectedTls,
                     securityTakeOffHeightMeters = b.etSecurityTakeoffHeight.text.toString().toDoubleOrNull()

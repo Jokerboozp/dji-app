@@ -198,6 +198,7 @@ class OrderListFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        binding.rvOrders.adapter = null
         super.onDestroyView()
         _binding = null
     }

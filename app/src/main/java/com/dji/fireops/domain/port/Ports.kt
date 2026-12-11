@@ -14,6 +14,8 @@ import com.dji.fireops.domain.model.WaylineSpec
 import com.dji.fireops.domain.model.Wgs84Point
 import com.dji.fireops.network.mqtt.DeviceStatusPayload
 import com.dji.fireops.network.mqtt.EmqxConnectionState
+import com.dji.fireops.network.mqtt.MediaAckPayload
+import com.dji.fireops.network.mqtt.MediaStatusPayload
 import com.dji.fireops.network.mqtt.RemoteCommandAckPayload
 import com.dji.fireops.network.mqtt.TelemetryPayload
 import kotlinx.coroutines.flow.SharedFlow
@@ -37,6 +39,7 @@ interface NetworkConnectivityPort {
 }
 
 interface StoragePort {
+    fun audioDir(): File
     fun cleanupExpiredFiles(maxLogAgeDays: Long = 14, maxArtifactAgeDays: Long = 7)
 }
 
@@ -83,9 +86,14 @@ interface EmqxPort {
     val connectionState: StateFlow<EmqxConnectionState>
     val incomingCommands: SharedFlow<String>
     val incomingPtz: SharedFlow<String>
+    val incomingAudioCommands: SharedFlow<String>
+    val incomingLiveCommands: SharedFlow<String>
     fun connectOrUpdate(rcSn: String, config: AppConfig)
     fun disconnectAndTriggerWillPreview()
     fun publishStatus(payload: DeviceStatusPayload)
     fun publishTelemetry(payload: TelemetryPayload)
     fun publishCommandAck(ack: RemoteCommandAckPayload)
+    fun publishAudioAck(ack: MediaAckPayload)
+    fun publishLiveAck(ack: MediaAckPayload)
+    fun publishMediaStatus(payload: MediaStatusPayload)
 }

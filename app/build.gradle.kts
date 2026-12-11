@@ -161,6 +161,7 @@ dependencies {
     compileOnly(libs.dji.sdk.aircraft.provided)
     implementation(libs.dji.sdk.aircraft)
     implementation(libs.dji.wpmz)
+    implementation(libs.livekit)
 
     // Kotlin & Coroutines & Serialization
     implementation(libs.kotlinx.coroutines.core)

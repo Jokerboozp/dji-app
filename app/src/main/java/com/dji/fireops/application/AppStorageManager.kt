@@ -24,7 +24,7 @@ class AppStorageManager @Inject constructor(
     fun kmzDir(): File = ensureDir("kmz")
     fun kmlDir(): File = ensureDir("kml")
     fun screenshotsDir(): File = ensureDir("screenshots")
-    fun audioDir(): File = ensureDir("audio")
+    override fun audioDir(): File = ensureDir("audio")
     fun logsDir(): File = ensureDir("logs")
     fun exportsDir(): File = ensureDir("exports")
     fun tempCacheDir(): File = File(context.cacheDir, "fireops_tmp").apply {

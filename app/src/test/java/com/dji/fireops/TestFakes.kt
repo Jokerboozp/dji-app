@@ -49,8 +49,12 @@ import com.dji.fireops.feature.flight.MissionOrchestrator
 import com.dji.fireops.feature.route.GeoJsonRouteParser
 import com.dji.fireops.feature.telemetry.TelemetryEncoder
 import com.dji.fireops.feature.telemetry.TelemetryPublisher
+import com.dji.fireops.feature.media.MediaGatewayPort
+import com.dji.fireops.feature.media.MediaProvision
 import com.dji.fireops.network.mqtt.DeviceStatusPayload
 import com.dji.fireops.network.mqtt.EmqxConnectionState
+import com.dji.fireops.network.mqtt.MediaAckPayload
+import com.dji.fireops.network.mqtt.MediaStatusPayload
 import com.dji.fireops.network.mqtt.RemoteCommandAckPayload
 import com.dji.fireops.network.mqtt.TelemetryPayload
 import kotlinx.coroutines.flow.Flow
@@ -121,6 +125,7 @@ class FakeNetworkConnectivityPort : NetworkConnectivityPort {
 
 class FakeStoragePort : StoragePort {
     var cleanupCount = 0
+    override fun audioDir(): File = File("build/test-audio").apply { mkdirs() }
     override fun cleanupExpiredFiles(maxLogAgeDays: Long, maxArtifactAgeDays: Long) {
         cleanupCount++
     }
@@ -150,6 +155,8 @@ class FakeEmqxPort : EmqxPort {
 
     private val _ptz = MutableSharedFlow<String>(extraBufferCapacity = 16)
     override val incomingPtz: SharedFlow<String> = _ptz.asSharedFlow()
+    override val incomingAudioCommands: SharedFlow<String> = MutableSharedFlow()
+    override val incomingLiveCommands: SharedFlow<String> = MutableSharedFlow()
 
     val publishedStatuses = mutableListOf<DeviceStatusPayload>()
     val publishedTelemetry = mutableListOf<TelemetryPayload>()
@@ -171,6 +178,9 @@ class FakeEmqxPort : EmqxPort {
     override fun publishCommandAck(ack: RemoteCommandAckPayload) {
         publishedAcks.add(ack)
     }
+    override fun publishAudioAck(ack: MediaAckPayload) = Unit
+    override fun publishLiveAck(ack: MediaAckPayload) = Unit
+    override fun publishMediaStatus(payload: MediaStatusPayload) = Unit
 }
 
 class FakeAircraftGateway : AircraftGateway {
@@ -342,6 +352,20 @@ class FakeKmzGenerator : KmzGeneratorPort {
         AppResult.Success(File("test_${spec.orderId}_${spec.routeId}.kmz"))
 }
 
+class FakeMediaGatewayPort : MediaGatewayPort {
+    override suspend fun provision(deviceId: String) = MediaProvision(
+        deviceId = deviceId,
+        liveKitUrl = "ws://localhost:7880",
+        audioRoom = "audio-test",
+        audioToken = "token",
+        videoRoom = "video-test",
+        rtmpUrl = "rtmp://localhost/live/test",
+        viewerUrl = "http://localhost/console/",
+        recordingEnabled = false
+    )
+    override suspend fun setRecording(deviceId: String, start: Boolean): Boolean = true
+}
+
 fun buildTestOrchestrator(
     sdk: FakeDjiSdkGateway = FakeDjiSdkGateway(),
     aircraft: FakeAircraftGateway = FakeAircraftGateway(),
@@ -373,6 +397,7 @@ fun buildTestOrchestrator(
         kmzGenerator = FakeKmzGenerator(),
         telemetryPublisher = publisher,
         emqxClientManager = emqx,
-        simulationFlightEngine = SimulationFlightEngine()
+        simulationFlightEngine = SimulationFlightEngine(),
+        mediaGatewayClient = FakeMediaGatewayPort()
     )
 }

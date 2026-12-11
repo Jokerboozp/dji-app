@@ -2,12 +2,57 @@ package com.dji.fireops.network.mqtt
 
 import kotlinx.serialization.Serializable
 
+@Serializable
+data class MediaCommandPayload(
+    val reqId: String,
+    val ts: Long,
+    val orderId: String? = null,
+    val action: String,
+    val text: String? = null,
+    val url: String? = null,
+    val sha256: String? = null,
+    val volume: Int? = null,
+    val loop: Boolean? = null,
+    val qualityCode: Int? = null,
+    val room: String? = null
+)
+
+@Serializable
+data class MediaAckPayload(
+    val reqId: String,
+    val ts: Long = System.currentTimeMillis(),
+    val action: String,
+    val accepted: Boolean,
+    val state: String,
+    val progress: Int = 0,
+    val message: String = ""
+)
+
+@Serializable
+data class MediaStatusPayload(
+    val ts: Long = System.currentTimeMillis(),
+    val liveState: String,
+    val liveStreaming: Boolean,
+    val liveFps: Int,
+    val liveBitrateBps: Int,
+    val liveReconnectAttempts: Int,
+    val liveLastError: String? = null,
+    val audioState: String,
+    val rtcConnected: Boolean,
+    val rtcRoom: String? = null
+)
+
 object EmqxTopics {
     fun status(rcSn: String) = "uav/$rcSn/status"
     fun telemetry(rcSn: String) = "uav/$rcSn/telemetry"
     fun cmd(rcSn: String) = "uav/$rcSn/cmd"
     fun cmdAck(rcSn: String) = "uav/$rcSn/cmd/ack"
     fun ptz(rcSn: String) = "uav/$rcSn/ptz"
+    fun audioCmd(rcSn: String) = "uav/$rcSn/audio/cmd"
+    fun audioAck(rcSn: String) = "uav/$rcSn/audio/ack"
+    fun liveCmd(rcSn: String) = "uav/$rcSn/live/cmd"
+    fun liveAck(rcSn: String) = "uav/$rcSn/live/ack"
+    fun mediaStatus(rcSn: String) = "uav/$rcSn/media/status"
 }
 
 enum class DeviceStateEnum {

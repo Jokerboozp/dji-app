@@ -1,0 +1,89 @@
+name: fireops-media
+
+x-livekit-credentials: &livekit-credentials
+  LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?set LIVEKIT_API_KEY}
+  LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET}
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  livekit:
+    image: livekit/livekit-server:${LIVEKIT_SERVER_VERSION:-latest}
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit/livekit.yaml", "--node-ip", "${PUBLIC_HOST}", "--bind", "0.0.0.0"]
+    environment: *livekit-credentials
+    volumes:
+      - ./livekit.yaml:/etc/livekit/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50100:50000-50100/udp"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  ingress:
+    image: livekit/ingress:${LIVEKIT_INGRESS_VERSION:-latest}
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit/ingress.yaml"]
+    environment: *livekit-credentials
+    volumes:
+      - ./ingress.yaml:/etc/livekit/ingress.yaml:ro
+    ports:
+      - "1935:1935"
+    depends_on:
+      - livekit
+      - redis
+
+  egress:
+    image: livekit/egress:${LIVEKIT_EGRESS_VERSION:-latest}
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit/egress.yaml"]
+    environment: *livekit-credentials
+    volumes:
+      - ./egress.yaml:/etc/livekit/egress.yaml:ro
+      - ./recordings:/recordings
+    shm_size: "2gb"
+    cap_add:
+      - SYS_ADMIN
+    depends_on:
+      - livekit
+      - redis
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    environment:
+      <<: *livekit-credentials
+      LIVEKIT_INTERNAL_URL: ws://livekit:7880
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_PUBLIC_URL}
+      RTMP_PUBLIC_BASE_URL: ${RTMP_PUBLIC_BASE_URL}
+      FIREOPS_MEDIA_API_KEY: ${FIREOPS_MEDIA_API_KEY:?set FIREOPS_MEDIA_API_KEY}
+      CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL}
+      MQTT_HOST: ${MQTT_HOST:-}
+      MQTT_PORT: ${MQTT_PORT:-8883}
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_TLS: ${MQTT_TLS:-true}
+      RECORDING_ENABLED: ${RECORDING_ENABLED:-true}
+    volumes:
+      - ./recordings:/recordings
+    ports:
+      - "8090:8090"
+    depends_on:
+      - livekit
+      - ingress
+      - egress
+
+volumes:
+  redis-data:
