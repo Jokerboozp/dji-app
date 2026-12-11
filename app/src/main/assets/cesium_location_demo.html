@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cesium 灭火地形最高点分析（沙盒）</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 8px;
+      background: #0a1420;
+      color: #e6f1ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    .card {
+      background: #122033;
+      border: 1px solid #28466b;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin: 2px 0;
+      font-family: monospace;
+    }
+    canvas {
+      width: 100%;
+      height: 108px;
+      background: #08101a;
+      border: 1px solid #223956;
+      border-radius: 8px;
+      margin: 6px 0;
+      display: block;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    input[type="range"] { flex: 1; }
+    button {
+      background: #00d3ff;
+      color: #071019;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="font-weight:700; color:#00d3ff; margin-bottom:6px;">
+      Cesium 3D DEM 地形剖面分析 (/h5/cesium-location JSBridge 沙盒)
+    </div>
+    <div class="row"><span>Bridge Token:</span><span id="tok">-</span></div>
+    <div class="row"><span>起点 (UAV WGS84):</span><span id="startLoc">-</span></div>
+    <div class="row"><span>终点 (火点 WGS84):</span><span id="endLoc">-</span></div>
+    <canvas id="profile" width="560" height="115"></canvas>
+    <div class="controls">
+      <span>模拟山脊最高点 ASL:</span>
+      <input id="peakSlider" type="range" min="480" max="1250" value="620" />
+      <strong id="peakVal" style="color:#ffce54; min-width:74px; text-align:right;">620.0 m</strong>
+      <button onclick="submitPeak()">回传最高点</button>
+    </div>
+  </div>
+
+  <script>
+    let peakLat = 34.20312;
+    let peakLng = 108.82385;
+
+    function initBridge() {
+      if (!window.control) {
+        document.getElementById("tok").textContent = "未注入 control Bridge";
+        return;
+      }
+      const token = window.control.getToken();
+      document.getElementById("tok").textContent = token;
+      const loc = JSON.parse(window.control.getLocation());
+      const sLat = parseFloat(loc.startLatitude) || 34.2007;
+      const sLng = parseFloat(loc.startLongitude) || 108.8207;
+      const eLat = parseFloat(loc.endLatitude) || 34.2059;
+      const eLng = parseFloat(loc.endLongitude) || 108.8264;
+      peakLat = (sLat + eLat) / 2.0;
+      peakLng = (sLng + eLng) / 2.0;
+
+      document.getElementById("startLoc").textContent = sLat.toFixed(6) + ", " + sLng.toFixed(6);
+      document.getElementById("endLoc").textContent = eLat.toFixed(6) + ", " + eLng.toFixed(6);
+      drawTerrain(parseFloat(document.getElementById("peakSlider").value));
+    }
+
+    function drawTerrain(peakMeters) {
+      document.getElementById("peakVal").textContent = peakMeters.toFixed(1) + " m";
+      const canvas = document.getElementById("profile");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = "#192d45";
+      ctx.lineWidth = 1;
+      for (let y = 30; y < h; y += 30) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Mountain ridge curve
+      const baseH = 450.0;
+      const maxScale = 1300.0;
+      const toY = (asl) => h - 18 - ((asl - 400) / (maxScale - 400)) * (h - 36);
+
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 6) {
+        const t = x / w;
+        const ridge = Math.exp(-Math.pow((t - 0.52) / 0.18, 2));
+        const asl = baseH + (peakMeters - baseH) * ridge + Math.sin(t * 20) * 8;
+        ctx.lineTo(x, toY(asl));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "rgba(255, 170, 44, 0.55)");
+      grad.addColorStop(1, "rgba(0, 211, 255, 0.10)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffce54";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 6) {
+        const t = x / w;
+        const ridge = Math.exp(-Math.pow((t - 0.52) / 0.18, 2));
+        const asl = baseH + (peakMeters - baseH) * ridge + Math.sin(t * 20) * 8;
+        if (x === 0) ctx.moveTo(x, toY(asl)); else ctx.lineTo(x, toY(asl));
+      }
+      ctx.stroke();
+
+      // Peak marker
+      const px = w * 0.52;
+      const py = toY(peakMeters);
+      ctx.fillStyle = "#ff4d5a";
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffce54";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText("PEAK " + peakMeters.toFixed(1) + "m ASL", px - 58, Math.max(16, py - 10));
+    }
+
+    function submitPeak() {
+      const peakMeters = parseFloat(document.getElementById("peakSlider").value);
+      const payload = JSON.stringify({
+        lng: peakLng,
+        lat: peakLat,
+        height: peakMeters
+      });
+      window.control.callbackMaxHeight(payload);
+    }
+
+    document.getElementById("peakSlider").addEventListener("input", (e) => {
+      drawTerrain(parseFloat(e.target.value));
+    });
+    window.addEventListener("load", initBridge);
+  </script>
+</body>
+</html>

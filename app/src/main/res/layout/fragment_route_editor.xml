@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <TextView
+            android:id="@+id/tvRouteEditorHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="KML 航线规划与上传（GCJ02 规划 → WGS84 上传）"
+            android:textColor="@color/accent_cyan"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- Route Name + Locate Me -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etRouteName"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_dark"
+                android:hint="输入航线名称"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:text="北麓应急巡检航线"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted"
+                android:textSize="11.5sp" />
+
+            <TextView
+                android:id="@+id/btnLocateMe"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_pill_cyan"
+                android:gravity="center"
+                android:paddingHorizontal="9dp"
+                android:text="定位飞机/当前"
+                android:textColor="@color/accent_cyan"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <!-- POI Search Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etPoiQuery"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_dark"
+                android:hint="输入高德 POI 关键词（如 南五台 / 终南山）"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btnPoiSearch"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_pill_amber"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="搜 POI"
+                android:textColor="@color/accent_amber"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/scrollPoiResults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/layoutPoiResults"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- Map Host Container: Real AMap 3D MapView when key configured, InteractiveRouteMapView fallback -->
+        <FrameLayout
+            android:id="@+id/routeMapContainer"
+            android:layout_width="match_parent"
+            android:layout_height="134dp"
+            android:layout_marginTop="6dp">
+
+            <com.dji.fireops.ui.widget.InteractiveRouteMapView
+                android:id="@+id/routeMapCanvas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnRouteReverse"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="反转"
+                android:textColor="@color/text_primary"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:id="@+id/btnRouteDeleteSelected"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1.1"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="删选点"
+                android:textColor="@color/accent_amber"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:id="@+id/btnRouteUndo"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="撤销"
+                android:textColor="@color/text_primary"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:id="@+id/btnRouteClear"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="清空"
+                android:textColor="@color/status_danger"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:id="@+id/btnRoutePresetDemo"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1.1"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="示例"
+                android:textColor="@color/accent_cyan"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvRouteStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:fontFamily="monospace"
+            android:text="航点数: 0 | 总航程: 0 m"
+            android:textColor="@color/text_secondary"
+            android:textSize="10.5sp" />
+
+        <TextView
+            android:id="@+id/btnUploadKmlRoute"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_pill_green"
+            android:gravity="center"
+            android:text="生成 WGS84 KML 并单步上传绑定工单"
+            android:textColor="@color/status_ok"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="580dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card_panel"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Cesium 灭火地形最高点查询 (JSBridge: control)"
+            android:textColor="@color/accent_cyan"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCesiumTimer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:fontFamily="monospace"
+            android:text="超时 15s"
+            android:textColor="@color/accent_amber"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnCesiumRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="26dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_cyan"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="重试"
+            android:textColor="@color/accent_cyan"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/btnCesiumClose"
+            android:layout_width="wrap_content"
+            android:layout_height="26dp"
+            android:background="@drawable/bg_pill_dark"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="取消"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvCesiumStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="正在加载 H5 地形服务..."
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp" />
+
+    <WebView
+        android:id="@+id/webViewCesium"
+        android:layout_width="match_parent"
+        android:layout_height="292dp"
+        android:layout_marginTop="6dp" />
+
+</LinearLayout>
