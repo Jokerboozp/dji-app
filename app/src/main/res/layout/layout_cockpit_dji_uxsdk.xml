@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <!-- Official untouched DJI UXSDK widgets (inflated only on real arm64 hardware) -->
+    <dji.v5.ux.core.widget.fpv.FPVWidget
+        android:id="@+id/uxPrimaryFpv"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <dji.v5.ux.cameracore.widget.fpvinteraction.FPVInteractionWidget
+            android:id="@+id/uxFpvInteraction"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </dji.v5.ux.core.widget.fpv.FPVWidget>
+
+    <dji.v5.ux.core.panel.topbar.TopBarPanelWidget
+        android:id="@+id/uxTopBarPanel"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginTop="42dp"
+        android:background="#AA000000"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Positioned cleanly below uxTopBarPanel (42 + 34 = 76dp) -->
+    <dji.v5.ux.core.widget.fpv.FPVWidget
+        android:id="@+id/uxSecondaryFpv"
+        android:layout_width="156dp"
+        android:layout_height="96dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="80dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:uxsdk_interactionEnabled="false"
+        app:uxsdk_sourceCameraNameVisibility="true" />
+
+    <dji.v5.ux.core.widget.hsi.PrimaryFlightDisplayWidget
+        android:id="@+id/uxPfdWidget"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/uxTopBarPanel" />
+
+    <dji.v5.ux.map.MapWidget
+        android:id="@+id/uxMapWidget"
+        android:layout_width="156dp"
+        android:layout_height="100dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginBottom="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:uxsdk_djiMap_mapType="normal" />
+
+    <dji.v5.ux.core.widget.hsi.HorizontalSituationIndicatorWidget
+        android:id="@+id/uxHsiWidget"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="72dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <dji.v5.ux.cameracore.widget.cameracontrols.lenscontrol.LensControlWidget
+        android:id="@+id/uxLensControl"
+        android:layout_width="76dp"
+        android:layout_height="95dp"
+        android:layout_marginStart="12dp"
+        app:layout_constraintBottom_toTopOf="@id/uxMapWidget"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/uxSecondaryFpv" />
+
+    <dji.v5.ux.visualcamera.CameraVisiblePanelWidget
+        android:id="@+id/uxCameraVisiblePanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/uxTopBarPanel" />
+
+    <dji.v5.ux.visualcamera.CameraNDVIPanelWidget
+        android:id="@+id/uxCameraNdviPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/uxCameraVisiblePanel" />
+
+    <dji.v5.ux.cameracore.widget.cameracontrols.CameraControlsWidget
+        android:id="@+id/uxCameraControls"
+        android:layout_width="56dp"
+        android:layout_height="180dp"
+        android:layout_marginEnd="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/uxCameraVisiblePanel" />
+
+    <dji.v5.ux.visualcamera.zoom.FocalZoomWidget
+        android:id="@+id/uxFocalZoom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        app:layout_constraintBottom_toBottomOf="@id/uxCameraControls"
+        app:layout_constraintEnd_toStartOf="@id/uxCameraControls"
+        app:layout_constraintTop_toTopOf="@id/uxCameraControls" />
+
+    <dji.v5.ux.core.panel.systemstatus.SystemStatusListPanelWidget
+        android:id="@+id/uxSystemStatusPanel"
+        android:layout_width="320dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/uxTopBarPanel" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

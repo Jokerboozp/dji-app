@@ -1,0 +1,634 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. 运行模式、服务端与 EMQX 认证"
+            android:textColor="@color/accent_cyan"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Switch
+            android:id="@+id/switchDemoMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="启用本地演示沙盒 (Mock REST + EMQX 环回)"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <Switch
+            android:id="@+id/switchRemoteTakeoffConfirm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="EMQX 远程起飞需飞手 10s 倒计时人工确认"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="HTTP REST 地址"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <EditText
+            android:id="@+id/etHttpUrl"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_pill_dark"
+            android:paddingHorizontal="8dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="EMQX Broker 地址 (mqtts:// 或 wss://)"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <EditText
+            android:id="@+id/etEmqxUrl"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_pill_dark"
+            android:paddingHorizontal="8dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="EMQX 用户名"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <EditText
+                    android:id="@+id/etEmqxUser"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="EMQX 密码"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <EditText
+                    android:id="@+id/etEmqxPass"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:inputType="textPassword"
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="Cesium H5 地址"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <EditText
+            android:id="@+id/etH5Url"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_pill_dark"
+            android:paddingHorizontal="8dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1.5"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="RTMP 推流前缀"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <EditText
+                    android:id="@+id/etRtmpHost"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutMockRcSn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mock SN (Debug)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <EditText
+                    android:id="@+id/etMockRcSn"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="内网 TLS 证书信任模式"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <Spinner
+            android:id="@+id/spinnerTlsMode"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_pill_dark" />
+
+        <!-- WPMZ & Firefighting Safety Params -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="2. WPMZ 全局航线与高程安全参数"
+            android:textColor="@color/accent_cyan"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="安全起飞(m)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <EditText
+                    android:id="@+id/etSecurityTakeoffHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="过渡速度(m/s)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <EditText
+                    android:id="@+id/etTransitionalSpeed"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="返航高度(m)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <EditText
+                    android:id="@+id/etRthHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="默认航高(m)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <EditText
+                    android:id="@+id/etDefaultHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="自动速度(m/s)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <EditText
+                    android:id="@+id/etDefaultSpeed"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="撞山余量(m)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <EditText
+                    android:id="@+id/etSafetyMargin"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="飞向首航点"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerFlyToMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="航线完成动作"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerFinishAction"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="失控行为"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerRcLostBehavior"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="失控动作"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9.5sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerRcLostAction"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_pill_dark" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- RTMP Live Config -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="3. RTMP 直播推流参数"
+            android:textColor="@color/accent_cyan"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/spinnerLiveQuality"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_dark" />
+
+            <Switch
+                android:id="@+id/switchLiveAutoBitrate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="自适应码率"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvLiveBitrateLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="RTMP 手动码率"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <SeekBar
+            android:id="@+id/seekLiveBitrate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnSaveSettings"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1.3"
+                android:background="@drawable/bg_pill_green"
+                android:gravity="center"
+                android:text="保存并应用配置"
+                android:textColor="@color/status_ok"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnResetSettings"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="0.7"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="恢复默认"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Version, Storage, Cache Cleanup & Blackbox Log Export -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="4. 版本、专属存储与飞行黑匣子日志"
+            android:textColor="@color/accent_amber"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStorageAndVersionInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_card_panel"
+            android:fontFamily="monospace"
+            android:padding="7dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnCleanCache"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:text="清理过期缓存"
+                android:textColor="@color/accent_amber"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:id="@+id/btnExportLogs"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1.2"
+                android:background="@drawable/bg_pill_cyan"
+                android:gravity="center"
+                android:text="导出并分享日志 ZIP"
+                android:textColor="@color/accent_cyan"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvBlackboxLogTail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_card_panel"
+            android:fontFamily="monospace"
+            android:padding="8dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="9.5sp" />
+
+    </LinearLayout>
+</ScrollView>
