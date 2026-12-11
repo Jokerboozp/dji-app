@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FireOps UAV</string>
+    <string name="tab_orders">工单</string>
+    <string name="tab_route">航线</string>
+    <string name="tab_megaphone">喊话</string>
+    <string name="tab_emqx">EMQX</string>
+    <string name="tab_settings">设置</string>
+</resources>

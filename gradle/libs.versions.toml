@@ -1,0 +1,143 @@
+[versions]
+agp = "8.7.0"
+kotlin = "2.1.0"
+ksp = "2.1.0-1.0.29"
+hilt = "2.54"
+coroutines = "1.9.0"
+serializationJson = "1.7.3"
+retrofit = "2.11.0"
+okhttp = "4.12.0"
+hivemq = "1.3.17"
+datastore = "1.1.1"
+glide = "4.16.0"
+timber = "5.0.1"
+leakcanary = "2.14"
+
+# DJI Official MSDK & WPMZ
+djiSdk = "5.17.0"
+wpmzSdk = "1.0.4.0"
+
+# AMap SDK (combined 3dmap + location + search avoids duplicate class conflicts)
+amapCombined = "11.3.100_loc11.3.101_sea9.8.1"
+
+# AndroidX & UI
+coreKtx = "1.13.1"
+appcompat = "1.7.0"
+material = "1.12.0"
+constraintlayout = "2.1.4"
+recyclerview = "1.3.2"
+fragmentKtx = "1.8.4"
+activityKtx = "1.9.3"
+lifecycle = "2.8.6"
+cardview = "1.0.0"
+multidex = "2.0.1"
+annotation = "1.8.2"
+legacySupport = "1.0.0"
+media = "1.7.0"
+webkit = "1.12.1"
+
+# UXSDK dependencies
+rx3Android = "3.0.0"
+rx3Kotlin = "3.0.0"
+wire = "2.2.0"
+okio = "3.9.0"
+lottie = "5.2.0"
+maplibreSdk = "10.3.1"
+maplibreTurf = "5.9.1"
+mikepenzCommunityMaterial = "3.5.95.1-kotlin"
+mikepenzGoogleMaterial = "3.0.1.4.original-kotlin"
+mikepenzIconicsViews = "4.0.2"
+mikepenzIconicsCore = "4.0.2"
+mikepenzIonicons = "2.0.1.5-kotlin"
+playServicesPlaces = "16.0.0"
+playServicesMaps = "16.0.0"
+playServicesLocation = "16.0.0"
+playServicesBase = "16.0.0"
+
+# Testing
+junit = "4.13.2"
+turbine = "1.2.0"
+
+[libraries]
+# Kotlin & Coroutines & Serialization
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
+
+# Hilt
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+
+# Networking & MQTT
+retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+retrofit-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
+okhttp-core = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
+hivemq-mqtt-client = { group = "com.hivemq", name = "hivemq-mqtt-client", version.ref = "hivemq" }
+hivemq-mqtt-client-websocket = { group = "com.hivemq", name = "hivemq-mqtt-client-websocket", version.ref = "hivemq" }
+
+# DataStore, Glide, Timber, LeakCanary
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+glide-core = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
+glide-okhttp3 = { group = "com.github.bumptech.glide", name = "okhttp3-integration", version.ref = "glide" }
+glide-ksp = { group = "com.github.bumptech.glide", name = "ksp", version.ref = "glide" }
+timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
+leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
+
+# DJI MSDK & WPMZ
+dji-sdk-aircraft = { group = "com.dji", name = "dji-sdk-v5-aircraft", version.ref = "djiSdk" }
+dji-sdk-aircraft-provided = { group = "com.dji", name = "dji-sdk-v5-aircraft-provided", version.ref = "djiSdk" }
+dji-wpmz = { group = "com.dji", name = "wpmzsdk", version.ref = "wpmzSdk" }
+
+# AMap
+amap-combined = { group = "com.amap.api", name = "3dmap-location-search", version.ref = "amapCombined" }
+
+# AndroidX & UI
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+google-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragmentKtx" }
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-common-java8 = { group = "androidx.lifecycle", name = "lifecycle-common-java8", version.ref = "lifecycle" }
+androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycle" }
+androidx-cardview = { group = "androidx.cardview", name = "cardview", version.ref = "cardview" }
+androidx-multidex = { group = "androidx.multidex", name = "multidex", version.ref = "multidex" }
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
+androidx-legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version.ref = "legacySupport" }
+androidx-media = { group = "androidx.media", name = "media", version.ref = "media" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+
+# UXSDK Transitive / Direct Libs
+rx3-android = { group = "io.reactivex.rxjava3", name = "rxandroid", version.ref = "rx3Android" }
+rx3-kotlin = { group = "io.reactivex.rxjava3", name = "rxkotlin", version.ref = "rx3Kotlin" }
+wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
+lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
+maplibre-sdk = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibreSdk" }
+maplibre-turf = { group = "org.maplibre.gl", name = "android-sdk-turf", version.ref = "maplibreTurf" }
+mikepenz-community-material = { group = "com.mikepenz", name = "community-material-typeface", version.ref = "mikepenzCommunityMaterial" }
+mikepenz-google-material = { group = "com.mikepenz", name = "google-material-typeface", version.ref = "mikepenzGoogleMaterial" }
+mikepenz-iconics-views = { group = "com.mikepenz", name = "iconics-views", version.ref = "mikepenzIconicsViews" }
+mikepenz-iconics-core = { group = "com.mikepenz", name = "iconics-core", version.ref = "mikepenzIconicsCore" }
+mikepenz-ionicons = { group = "com.mikepenz", name = "ionicons-typeface", version.ref = "mikepenzIonicons" }
+play-services-places = { group = "com.google.android.gms", name = "play-services-places", version.ref = "playServicesPlaces" }
+play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServicesBase" }
+
+# Testing
+junit4 = { group = "junit", name = "junit", version.ref = "junit" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

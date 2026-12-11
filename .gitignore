@@ -1,0 +1,17 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/app/build
+/dji-uxsdk/build
+/captures
+.externalNativeBuild
+.cxx
+.tmp-dji-v5
+*.apk
+*.ap_
+*.aab
+*.jks
+*.keystore
